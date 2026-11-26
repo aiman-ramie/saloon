@@ -1,0 +1,17 @@
+/* Styles for Registered Salons. Shared shell styles live in src/styles/global.css. */
+.registered-salon-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.registered-salons-panel { padding-bottom: 0; }
+.registered-salons-panel .panel-heading p { max-width: 700px; }
+.registered-salon-toolbar { flex-wrap: wrap; }
+.salon-filter { display: grid; gap: 4px; color: #766b84; font-size: 9px; font-weight: 600; }
+.salon-filter select { height: 34px; min-width: 135px; padding: 0 8px; border: 1px solid #e7e1ee; border-radius: 7px; color: #51465e; background: #fff; font: inherit; }
+.salon-row-actions { display: flex; gap: 8px; }
+.salon-row-actions a { color: #5d34ad; font-size: 9px; font-weight: 600; text-decoration: none; }
+.salon-row-actions a:hover { text-decoration: underline; }
+.registered-salons-panel .report-table-note { color: #948a9f; font-size: 9px; }
+@media (max-width: 900px) {
+  .registered-salon-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .registered-salon-stats { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,11 @@
+/* Styles for Customer Directory. Shared shell styles live in src/styles/global.css. */
+.customer-directory-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.customer-directory-panel { margin-top: 20px; }
+.customer-id { display: block; margin-top: 3px; color: #93899d; font-size: 9px; }
+.customer-row-actions { display: flex; gap: 10px; }
+.customer-row-actions a { color: #5d34ad; font-size: 10px; font-weight: 700; text-decoration: none; }
+.customer-row-actions a:hover { text-decoration: underline; }
+
+@media (max-width: 760px) {
+  .customer-directory-stats { grid-template-columns: 1fr; }
+}

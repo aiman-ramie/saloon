@@ -1,0 +1,16 @@
+.reminder-policy { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 17px; padding: 12px 14px; border: 1px solid #e8defc; border-radius: 9px; color: #66577d; background: #faf8ff; font-size: 11px; line-height: 1.55; }
+.reminder-policy > svg { flex: 0 0 auto; margin-top: 1px; color: #633da5; }
+.reminder-policy strong { color: #4a2c78; }
+.reminder-panel { margin-top: 20px; }
+.table-subtext { display: block; margin-top: 4px; color: #82798c; font-size: 10px; }
+.reminder-actions { display: flex; align-items: center; gap: 7px; }
+.button-small { min-height: 30px; gap: 5px; padding: 0 9px; font-size: 10px; white-space: nowrap; }
+.reminder-form-panel { margin-top: 16px; }
+.reminder-form-panel .panel-heading { padding-bottom: 15px; }
+.reminder-form-panel .panel-heading h2 { font-size: 15px; }
+.reminder-form-panel .form-footer { border-top: 1px solid #efecf2; }
+
+@media (max-width: 720px) {
+  .reminder-actions { align-items: flex-start; flex-direction: column; }
+  .button-small { width: 100%; justify-content: center; }
+}

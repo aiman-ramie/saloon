@@ -1,0 +1,14 @@
+/* Styles for Stock History. Shared shell styles live in src/styles/global.css. */
+.stock-ledger .table-toolbar { align-items: flex-start; }
+.stock-filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.stock-filter { display: grid; gap: 4px; color: #766b84; font-size: 9px; font-weight: 600; }
+.stock-filter select, .stock-filter input { min-width: 116px; height: 33px; padding: 0 8px; border: 1px solid #e7e1ee; border-radius: 7px; color: #51465e; background: #fff; font: inherit; }
+.stock-positive { color: #218353; font-weight: 700; }
+.stock-negative { color: #bc4f52; font-weight: 700; }
+.stock-ledger td small { color: #93899d; font-size: 9px; }
+.stock-ledger .table-footer { padding: 0 0 0; }
+.stock-ledger .detail-columns { padding: 0; }
+@media (max-width: 800px) {
+  .stock-ledger .table-toolbar { flex-direction: column; align-items: stretch; }
+  .stock-filter-row { width: 100%; }
+}

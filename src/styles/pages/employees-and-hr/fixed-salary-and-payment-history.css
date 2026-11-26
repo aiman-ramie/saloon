@@ -1,0 +1,14 @@
+/* Styles for Fixed Salary and Payment History. Shared shell styles live in src/styles/global.css. */
+.salary-history-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 15px; }
+.salary-register { padding-bottom: 0; }
+.salary-register .panel-heading p { max-width: 700px; }
+.salary-month { display: flex; align-items: center; gap: 8px; color: #766b84; font-size: 10px; }
+.salary-month input { height: 33px; padding: 0 8px; border: 1px solid #e7e1ee; border-radius: 7px; color: #51465e; background: #fff; font: inherit; }
+.text-muted { color: #92889d; font-size: 9px; }
+@media (max-width: 850px) {
+  .salary-history-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .salary-history-stats { grid-template-columns: 1fr; }
+  .salary-register .panel-heading-row { align-items: flex-start; flex-direction: column; }
+}

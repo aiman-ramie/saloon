@@ -1,0 +1,17 @@
+/* Styles for Stock Corrections. Shared shell styles live in src/styles/global.css. */
+.correction-grid { grid-template-columns: minmax(0, 1.65fr) minmax(240px, .75fr); margin-bottom: 16px; }
+.correction-form-panel { padding: 20px; }
+.correction-form-panel .panel-heading h2, .correction-guidance h2 { margin: 4px 0; color: #281d3a; font-family: Manrope, sans-serif; font-size: 17px; }
+.correction-form-panel .panel-heading p { margin: 5px 0 0; color: #91889d; font-size: 10px; }
+.correction-reason { grid-column: 1 / -1; }
+.stock-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 17px; padding: 12px; border: 1px solid #eae5f1; border-radius: 8px; color: #7d728a; background: #faf9fc; font-size: 10px; }
+.stock-preview strong { margin-left: 5px; color: #332642; font-size: 13px; }
+.stock-preview-error { border-color: #f0c4c4; background: #fff5f4; }
+.stock-error { display: inline-flex; align-items: center; gap: 5px; color: #bc4f52; font-weight: 700; }
+.correction-guidance { align-self: start; padding: 19px; }
+.correction-guidance ul { display: grid; gap: 12px; margin: 15px 0 0; padding-left: 17px; color: #766b84; font-size: 10px; line-height: 1.5; }
+.correction-history { margin-top: 16px; }
+.toast-error { border-color: #f0c4c4; color: #9f3c3e; background: #fff5f4; }
+@media (max-width: 860px) {
+  .correction-grid { grid-template-columns: 1fr; }
+}

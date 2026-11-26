@@ -1,0 +1,19 @@
+/* Styles for Bookings and Appointments. Shared shell styles live in src/styles/global.css. */
+.booking-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.booking-register { padding-bottom: 0; }
+.booking-register .panel-heading p { max-width: 720px; }
+.booking-toolbar { flex-wrap: wrap; }
+.booking-filter { display: grid; gap: 4px; color: #766b84; font-size: 9px; font-weight: 600; }
+.booking-filter input, .booking-filter select { height: 34px; min-width: 120px; padding: 0 8px; border: 1px solid #e7e1ee; border-radius: 7px; color: #51465e; background: #fff; font: inherit; }
+.booking-register td small { color: #93899d; font-size: 9px; }
+.booking-actions { display: flex; gap: 8px; }
+.booking-actions a { color: #5d34ad; font-size: 9px; font-weight: 600; text-decoration: none; }
+.booking-actions a:hover { text-decoration: underline; }
+@media (max-width: 900px) {
+  .booking-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .booking-stats { grid-template-columns: 1fr; }
+  .booking-toolbar { align-items: stretch; }
+  .booking-filter { flex: 1 1 130px; }
+}

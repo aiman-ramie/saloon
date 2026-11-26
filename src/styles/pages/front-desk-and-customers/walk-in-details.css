@@ -1,0 +1,29 @@
+/* Styles for Walk-in Details. Shared shell styles live in src/styles/global.css. */
+.walk-in-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.walk-in-details-layout { display: grid; grid-template-columns: minmax(240px, 310px) minmax(0, 1fr); align-items: start; gap: 14px; margin-top: 20px; }
+.walk-in-queue-panel { padding: 17px 12px 10px; }
+.walk-in-queue-panel .panel-heading { padding: 0 5px 12px; }
+.walk-in-queue-panel .panel-heading h2 { margin: 4px 0 0; color: #281d3a; font-family: Manrope, sans-serif; font-size: 15px; }
+.walk-in-search { margin: 0 3px 10px; }
+.walk-in-search input { width: 100%; }
+.walk-in-queue-list { display: grid; gap: 4px; }
+.walk-in-queue-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px; border: 0; border-radius: 8px; color: #46394e; background: transparent; text-align: left; cursor: pointer; }
+.walk-in-queue-item:hover, .walk-in-queue-item-active { background: #f5f0ff; }
+.walk-in-queue-item-active { box-shadow: inset 3px 0 #7448bd; }
+.walk-in-queue-copy { display: grid; gap: 4px; min-width: 0; }
+.walk-in-queue-copy strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.walk-in-queue-copy small { color: #8d8297; font-size: 9px; }
+.walk-in-detail-panel { padding: 21px; }
+.walk-in-detail-panel .detail-columns { padding-bottom: 20px; }
+.walk-in-next-step { display: grid; gap: 5px; margin: 4px 0 15px; padding: 13px; border: 1px solid #e8defc; border-radius: 8px; color: #5e37a3; background: #f7f3ff; font-size: 10px; }
+.walk-in-next-step strong { color: #3c2569; font-size: 11px; }
+.appointment-action-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0; border-top: 1px solid #efebf3; }
+.button-danger { border-color: #efcaca; color: #a94242; background: #fff7f6; }
+.button-danger:hover { border-color: #d98e8e; color: #8d2929; }
+.walk-in-closed-note { align-self: center; color: #867c8d; font-size: 10px; }
+@media (max-width: 600px) {
+  .walk-in-stats { grid-template-columns: 1fr; }
+  .walk-in-details-layout { grid-template-columns: minmax(0, 1fr); }
+  .walk-in-detail-panel { padding: 15px; }
+  .appointment-action-row .button { flex: 1 1 130px; }
+}

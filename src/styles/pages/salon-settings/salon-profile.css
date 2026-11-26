@@ -1,0 +1,9 @@
+/* Styles for Salon Profile. Shared shell styles live in src/styles/global.css. */
+.salon-profile-form-panel { padding: 21px; }
+.salon-profile-form-panel .detail-banner { margin-bottom: 20px; }
+.salon-profile-form-panel .form-field small { color: #968ca1; font-size: 9px; font-weight: 400; line-height: 1.4; }
+.salon-profile-form-panel .form-footer { margin-top: 21px; }
+@media (max-width: 700px) {
+  .salon-profile-form-panel { padding: 15px; }
+  .salon-profile-form-panel .detail-banner { align-items: flex-start; flex-wrap: wrap; }
+}

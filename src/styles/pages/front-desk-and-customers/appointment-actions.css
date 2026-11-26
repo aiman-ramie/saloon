@@ -1,0 +1,22 @@
+/* Styles for Appointment Actions. Shared shell styles live in src/styles/global.css. */
+.appointment-action-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.appointment-action-register { margin-top: 20px; }
+.appointment-action-register td { white-space: nowrap; }
+.appointment-action-register td:nth-child(3) { white-space: normal; }
+.appointment-table-subtext { display: block; margin-top: 3px; color: #93899d; font-size: 9px; }
+.appointment-row-selected { background: #fbf8ff; }
+.appointment-manage-button { padding: 0; border: 0; color: #5d34ad; background: transparent; font-size: 10px; font-weight: 700; cursor: pointer; }
+.appointment-manage-button:hover { text-decoration: underline; }
+.appointment-action-panel { padding: 21px; }
+.selected-appointment-panel { margin-top: 16px; }
+.appointment-action-panel .detail-columns { padding-bottom: 20px; }
+.appointment-action-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0; border-top: 1px solid #efebf3; }
+.button-danger { border-color: #efcaca; color: #a94242; background: #fff7f6; }
+.button-danger:hover { border-color: #d98e8e; color: #8d2929; }
+.appointment-validation-note { padding: 12px; border: 1px solid #f1dfb8; border-radius: 8px; color: #80612e; background: #fff9ea; font-size: 10px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .appointment-action-panel { padding: 15px; }
+  .appointment-action-row .button { flex: 1 1 130px; }
+  .appointment-action-stats { grid-template-columns: 1fr; }
+  .appointment-action-register { padding-right: 10px; padding-left: 10px; }
+}

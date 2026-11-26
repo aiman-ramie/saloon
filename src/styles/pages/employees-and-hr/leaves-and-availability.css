@@ -1,0 +1,13 @@
+.leave-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.leave-panel { margin-top: 20px; }
+.row-action-link { padding: 0; border: 0; color: #633da5; background: transparent; font-size: 10px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.row-action-link:hover { color: #3e236e; text-decoration: underline; }
+.leave-review-panel { margin-top: 16px; }
+.leave-review-panel .panel-heading h2 { font-size: 15px; }
+.leave-conflict-note { margin: 0 18px 14px; padding: 10px 12px; border: 1px solid #dcefe5; border-radius: 8px; color: #3f7255; background: #f5fbf7; font-size: 10px; line-height: 1.55; }
+.leave-conflict-warning { border-color: #f2dfc1; color: #8a5a1a; background: #fffaf0; }
+.leave-review-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 18px 18px; }
+
+@media (max-width: 760px) {
+  .leave-stats { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,26 @@
+/* Styles for Receptionist Dashboard. Shared shell styles live in src/styles/global.css. */
+.dashboard-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dashboard-stats .stat-card { min-height: 100px; }
+.dashboard-date { display: flex; align-items: center; gap: 8px; color: #766b84; font-size: 10px; font-weight: 600; }
+.dashboard-date input { height: 34px; padding: 0 8px; border: 1px solid #e7e1ee; border-radius: 7px; color: #51465e; background: #fff; font: inherit; }
+.dashboard-content-grid { grid-template-columns: minmax(0, 1.65fr) minmax(270px, .82fr); margin-bottom: 15px; }
+.dashboard-appointments { padding-bottom: 0; }
+.dashboard-floor { padding: 17px; }
+.dashboard-floor .panel-heading { margin-bottom: 12px; }
+.dashboard-floor-footer { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0edf4; color: #948a9f; font-size: 9px; }
+.dashboard-collections { padding: 18px; }
+.dashboard-collections .panel-heading { margin-bottom: 15px; }
+.dashboard-collections .chart-bars { height: 145px; }
+.dashboard-collections .chart-column > span { width: min(20px, 72%); }
+.dashboard-collections .chart-legend { margin-top: 21px; }
+.dashboard-collections .chart-legend b { color: #382850; }
+.report-table-note { color: #948a9f; font-size: 9px; }
+@media (max-width: 1050px) {
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-content-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .dashboard-stats { grid-template-columns: 1fr; }
+  .dashboard-date { width: 100%; justify-content: space-between; margin-top: 12px; }
+  .dashboard-floor-footer { align-items: flex-start; flex-direction: column; }
+}

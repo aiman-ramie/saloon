@@ -1,0 +1,19 @@
+/* Styles for Expense Detail. */
+.expense-detail-card { padding: 22px; }
+.expense-detail-banner { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 18px; border-bottom: 1px solid #eeeaf3; }
+.expense-detail-banner h2 { margin: 5px 0 4px; color: #251b38; font-family: Manrope, sans-serif; font-size: 21px; }
+.expense-detail-banner p { margin: 0; color: #91889d; font-size: 10px; }
+.expense-detail-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 0; }
+.button-danger { border-color: #e7abad; color: #b43e48; background: #fff7f7; }
+.expense-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.expense-detail-section { display: grid; align-content: start; }
+.expense-detail-item { display: grid; gap: 5px; padding: 12px 0; border-bottom: 1px solid #f0edf4; }
+.expense-detail-item span { color: #92899d; font-size: 9px; }
+.expense-detail-item strong { color: #40364f; font-size: 11px; }
+.expense-detail-note { margin-top: 18px; padding: 14px; border-radius: 8px; background: #f8f6fb; }
+.expense-detail-note span { color: #92899d; font-size: 9px; }
+.expense-detail-note p { margin: 5px 0 0; color: #40364f; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .expense-detail-grid { grid-template-columns: 1fr; gap: 0; }
+}

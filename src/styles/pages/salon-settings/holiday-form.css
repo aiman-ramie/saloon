@@ -1,0 +1,7 @@
+/* Styles for Holiday Form. Shared shell styles live in src/styles/global.css. */
+.closure-check { min-height: 39px; padding: 8px 0; }
+.closure-notes { grid-column: 1 / -1; }
+.closure-warning { margin-top: 18px; padding: 12px 13px; border: 1px solid #f1dfb8; border-radius: 8px; color: #80612e; background: #fff9ea; font-size: 10px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .closure-check { grid-column: 1 / -1; }
+}

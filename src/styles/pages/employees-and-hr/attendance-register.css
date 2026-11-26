@@ -1,0 +1,9 @@
+.attendance-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.attendance-panel { margin-top: 20px; }
+.attendance-filter { display: grid; gap: 5px; color: #777184; font-size: 10px; }
+.attendance-filter input { min-height: 34px; padding: 0 9px; border: 1px solid #e8e4ed; border-radius: 7px; color: #393244; background: #fff; font: inherit; }
+.attendance-help { margin: 0; padding: 12px 18px; border-top: 1px solid #f0edf3; color: #756c80; font-size: 10px; line-height: 1.55; }
+
+@media (max-width: 760px) {
+  .attendance-stats { grid-template-columns: 1fr; }
+}

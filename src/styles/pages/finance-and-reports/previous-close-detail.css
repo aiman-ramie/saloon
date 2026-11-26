@@ -1,0 +1,12 @@
+/* Styles for Previous Close Detail. Shared shell styles live in src/styles/global.css. */
+.close-detail-panel { padding: 21px; }
+.close-detail-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0 23px; }
+.close-detail-stats .stat-card { min-height: 82px; padding: 13px; }
+.close-detail-panel .panel-heading h2 { margin: 4px 0; color: #281d3a; font-family: Manrope, sans-serif; font-size: 17px; }
+.close-detail-notes { padding-top: 16px; }
+.close-detail-notes .detail-item { align-items: flex-start; }
+@media (max-width: 650px) {
+  .close-detail-panel { padding: 15px; }
+  .close-detail-panel .detail-banner { align-items: flex-start; flex-wrap: wrap; }
+  .close-detail-stats { grid-template-columns: 1fr; }
+}
