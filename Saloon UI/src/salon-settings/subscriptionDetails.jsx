@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
@@ -11,7 +12,8 @@ import SettingsPagination from "./SettingsPagination.jsx";
 export default function SubscriptionDetailsPage() {
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
-  const result = useSettingsData("/salon/subscription", { page, per_page: TABLE_PAGE_SIZE, search: query.trim() });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = useSettingsData("/salon/subscription", { page, per_page: TABLE_PAGE_SIZE, search: query.trim(), ...filters });
   const history = result.data?.history;
   const today = result.data?.today;
 
@@ -19,17 +21,37 @@ export default function SubscriptionDetailsPage() {
     <div className="fd-dashboard fd-workflow-page settings-page">
       <FrontDeskHeader title="Subscription History" />
       <section className="fd-card fd-page-panel settings-subscription-history" aria-label="Subscription history records">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>Subscription history</h2>
+        </header>
         <DetailTable title="Subscription history" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="settings-list-heading justify-content-end">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <div className="settings-list-filters">
-              <label className="fd-control fd-search fd-page-search">
-                <SalonIcon name="search" />
-                <input type="search" aria-label="Search subscription history by package" placeholder="Search by package…"
-                  maxLength={120} value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-              </label>
-            </div>
+            <div className="settings-list-heading fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <select className="fd-control fd-detail-filter" aria-label="All statuses" value={filters.status ?? ""} onChange={(event) => changeFilter("status", event.target.value)}>
+                  <option value="">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="scheduled">Scheduled</option>
+                  <option value="expired">Expired</option>
+                  <option value="superseded">Superseded</option>
+                </select>
+                <label className="fd-control fd-detail-filter">
+                  <span>Starts from</span>
+                  <input type="date" value={filters.from ?? ""} onChange={(event) => changeFilter("from", event.target.value)} />
+                </label>
+                <label className="fd-control fd-detail-filter">
+                  <span>Starts to</span>
+                  <input type="date" value={filters.to ?? ""} onChange={(event) => changeFilter("to", event.target.value)} />
+                </label>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input type="search" aria-label="Search subscription history by package" placeholder="Search by package…"
+                    maxLength={120} value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
             <thead><tr><th scope="col">Package</th><th scope="col">Period</th><th scope="col">Status</th></tr></thead>

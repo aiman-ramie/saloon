@@ -64,9 +64,15 @@ class ReportDataController extends SalonReadController
         $user = $this->staff($request);
 
         return ReadCache::remember($request, function () use ($request, $user): JsonResponse {
-            $input = $this->filters($request);
+            $input = $this->filters($request, ['variance' => ['nullable', 'in:balanced,short,over']]);
             $query = $this->dates(DailyClosing::query()->toBase()->from('daily_closings', 'd')->join('users as u', 'u.id', '=', 'd.actor_id')
                 ->where('d.branch_id', $user->branch_id)->select('d.*', 'u.name as actor', 'd.created_at as closed_at'), 'd.business_date', $input);
+            match ($input['variance'] ?? null) {
+                'balanced' => $query->where('d.variance', '=', 0),
+                'short' => $query->where('d.variance', '<', 0),
+                'over' => $query->where('d.variance', '>', 0),
+                default => null,
+            };
             $this->search($query, ['u.name', 'd.closing_notes', 'd.business_date'], $input['search'] ?? null);
 
             return response()->json([

@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import { useFrontDeskData } from "./frontDeskApi";
@@ -13,7 +14,9 @@ export default function ServiceTicketsPage() {
   const [requestedPage, setPage] = useState(1);
   const [params] = useSearchParams();
   const ticket = params.get("ticket");
-  const list = useFrontDeskData("/visits", { status: "in_service", page: requestedPage, per_page: TABLE_PAGE_SIZE, search: query.trim() });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const filterOptions = useFrontDeskData("/front-desk/form-options");
+  const list = useFrontDeskData("/visits", { status: "in_service", page: requestedPage, per_page: TABLE_PAGE_SIZE, search: query.trim(), ...filters });
   const detail = useFrontDeskData(ticket ? `/tickets/${ticket}` : null);
   const rows = list.data?.data ?? [];
   const visit = detail.data?.visit;
@@ -33,17 +36,31 @@ export default function ServiceTicketsPage() {
         </section>
       )}
       <section className="fd-card fd-page-panel fd-register-panel" aria-labelledby="active-tickets-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 className="fd-table-heading" id="active-tickets-title">Active tickets</h2>
+        </header>
         <DetailTable title="Active tickets" result={list} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <h2 className="fd-table-heading" id="active-tickets-title">Active tickets</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="active-ticket-search" name="ticketSearch" type="search" aria-label="Search active tickets"
-                placeholder="Search ticket, customer, chair or staff..." value={query}
-                onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+            <div className="fd-register-toolbar fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <select className="fd-control fd-detail-filter" aria-label="All staff" value={filters.employee_id ?? ""} onChange={(event) => changeFilter("employee_id", event.target.value)}>
+                  <option value="">All staff</option>
+                  {(filterOptions.data?.employees ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+                <select className="fd-control fd-detail-filter" aria-label="All chairs" value={filters.chair_id ?? ""} onChange={(event) => changeFilter("chair_id", event.target.value)}>
+                  <option value="">All chairs</option>
+                  {(filterOptions.data?.chairs ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="active-ticket-search" name="ticketSearch" type="search" aria-label="Search active tickets"
+                    placeholder="Search ticket, customer, chair or staff..." value={query}
+                    onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

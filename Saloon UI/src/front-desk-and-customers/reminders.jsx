@@ -25,15 +25,16 @@ export default function RemindersPage() {
     <div className="fd-dashboard fd-workflow-page">
       <FrontDeskHeader title="Appointments & Reminders" />
       <section className="fd-card fd-page-panel fd-register-panel" aria-labelledby="reminder-queue-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <div className="fd-table-heading-group">
+            <h2 className="fd-table-heading" id="reminder-queue-title">Reminder queue</h2>
+            {appointment && <Link className="fd-table-link" to="/front-desk-and-customers/appointments-and-reminders"
+              onClick={() => { setDate(""); setOutcome(""); setQuery(""); setPage(1); }}>View all upcoming reminders</Link>}
+          </div>
+        </header>
         <DetailTable title="Appointments and reminders" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <div className="fd-table-heading-group">
-              <h2 className="fd-table-heading" id="reminder-queue-title">Reminder queue</h2>
-              {appointment && <Link className="fd-table-link" to="/front-desk-and-customers/appointments-and-reminders"
-                onClick={() => { setDate(""); setOutcome(""); setQuery(""); setPage(1); }}>View all upcoming reminders</Link>}
-            </div>
+            <div className="fd-register-toolbar fd-table-toolbar">
             <label className="fd-control fd-select fd-date">
               <SalonIcon name="calendar" size={18} />
               <span>Date: {date || (appointment ? "Any" : "Upcoming")}</span>
@@ -55,11 +56,14 @@ export default function RemindersPage() {
                 <option value="no_response">No response</option>
               </select>
             </label>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="reminder-search" name="reminderSearch" type="search" maxLength={120} aria-label="Search reminders"
-                placeholder="Search customer or mobile..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="reminder-search" name="reminderSearch" type="search" maxLength={120} aria-label="Search reminders"
+                    placeholder="Search customer or mobile..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

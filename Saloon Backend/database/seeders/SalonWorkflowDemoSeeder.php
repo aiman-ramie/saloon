@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\ServiceCategory;
 use Faker\Factory;
 use Faker\Generator;
 use Illuminate\Database\Seeder;
@@ -49,7 +50,7 @@ class SalonWorkflowDemoSeeder extends Seeder
     protected function seedBranch(
         User $owner, Generator $faker, int $number, string $tag,
         ?int $existingChair = null, ?Carbon $historicalDay = null, ?string $openingCash = null,
-    ): void
+    ): array
     {
         $salon = DB::table('salons')->where('id', $owner->salon_id)->first();
         $timezone = $salon->timezone ?? config('app.timezone');
@@ -80,12 +81,17 @@ class SalonWorkflowDemoSeeder extends Seeder
             $serviceName .= ' '.$faker->randomElement(['Classic', 'Signature', 'Express'])." {$number}";
         }
         $price = 1000 + $number * 100;
+        $categoryName = ['Hair', 'Hair', 'Hair', 'Nails', 'Skin'][($number - 1) % count($services)];
+        $category = ServiceCategory::firstOrCreate($tenant + ['name_key' => strtolower($categoryName)], ['name' => $categoryName]);
         $service = $this->insert('services', $tenant + [
             'name' => "Demo {$serviceName}", 'base_price' => $price, 'duration_minutes' => 30, 'active' => true,
+            'category' => $category->name,
         ], $timestamp);
         $product = $this->insert('products', $tenant + [
             'name' => "Demo {$serviceName} supplies", 'sku' => $tag, 'unit' => 'Pack',
-            'sale_price' => 450 + $number * 50, 'minimum_stock_level' => 5,
+            'sale_price' => 450 + $number * 50,
+            // Include both healthy stock and low-stock alerts in the extended demo.
+            'minimum_stock_level' => str_starts_with($tag, 'SALONOS-DEMO-WORKFLOW-') && $number % 2 === 0 ? $number + 5 : 5,
         ], $timestamp);
         DB::table('service_inventory')->insert(['service_id' => $service, 'product_id' => $product, 'quantity' => 1]);
         $stock = $branch + ['product_id' => $product];
@@ -161,6 +167,8 @@ class SalonWorkflowDemoSeeder extends Seeder
         $this->insert('stock_balances', $stock + ['on_hand_quantity' => $quantity, 'weighted_avg_unit_cost' => $unitCost], $timestamp);
 
         $this->seedFinance($owner, $ticket, $price, $date, $timestamp, $tag, $openingCash);
+
+        return ['customer_id' => $customer, 'employee_id' => $employee, 'service' => $snapshot];
     }
 
     private function seedFinance(User $owner, int $ticket, int $price, string $date, Carbon $timestamp, string $tag, ?string $openingCash): void
@@ -199,7 +207,7 @@ class SalonWorkflowDemoSeeder extends Seeder
         ], $timestamp->copy()->addHours(6));
     }
 
-    private function insert(string $table, array $data, Carbon $timestamp): int
+    protected function insert(string $table, array $data, Carbon $timestamp): int
     {
         return DB::table($table)->insertGetId($data + ['created_at' => $timestamp, 'updated_at' => $timestamp]);
     }

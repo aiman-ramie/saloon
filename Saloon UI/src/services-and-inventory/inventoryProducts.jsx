@@ -60,11 +60,12 @@ export default function InventoryProductsPage() {
       </FrontDeskHeader>
 
       <section className="fd-card fd-page-panel fd-register-panel" aria-labelledby="inventory-products-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 className="fd-table-heading" id="inventory-products-title">Inventory items</h2>
+        </header>
         <DetailTable title="Inventory items" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <h2 className="fd-table-heading" id="inventory-products-title">Inventory items</h2>
+            <div className="fd-register-toolbar fd-table-toolbar">
             <label className="fd-control fd-select" htmlFor="inventory-stock-filter">
               <span>Stock status: {stockFilter}</span>
               <SalonIcon name="down" />
@@ -76,11 +77,14 @@ export default function InventoryProductsPage() {
                 <option value="Out of stock">Out of stock</option>
               </select>
             </label>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="product-search" name="productSearch" type="search" maxLength={120} aria-label="Search inventory"
-                placeholder="Search inventory..." value={query} onChange={(event) => updateSearch(event.target.value)} />
-            </label>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="product-search" name="productSearch" type="search" maxLength={120} aria-label="Search inventory"
+                    placeholder="Search inventory..." value={query} onChange={(event) => updateSearch(event.target.value)} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

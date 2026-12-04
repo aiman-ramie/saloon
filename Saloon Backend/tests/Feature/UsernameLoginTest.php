@@ -5,7 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('signs in with a username and rejects email as the login identifier', function (): void {
+it('signs in with a username or email and rejects an incorrect password', function (): void {
     $user = (new User)->forceFill([
         'name' => 'Demo Super Admin',
         'email' => 'demo-super-admin@salonos.test',
@@ -24,5 +24,10 @@ it('signs in with a username and rejects email as the login identifier', functio
     $this->postJson('/api/v1/auth/login', [
         'username' => 'demo-super-admin@salonos.test',
         'password' => 'SalonOS!Demo-Admin-7vQ4',
+    ])->assertOk()->assertJsonPath('data.username', 'demo-super-admin');
+
+    $this->postJson('/api/v1/auth/login', [
+        'username' => 'demo-super-admin@salonos.test',
+        'password' => 'incorrect-password',
     ])->assertUnprocessable()->assertJsonValidationErrors('username');
 });

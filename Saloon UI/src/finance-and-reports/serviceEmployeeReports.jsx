@@ -34,18 +34,6 @@ export default function ServiceEmployeeReportsPage() {
       </FrontDeskHeader>
       <SettingsLoad compact result={options} />
 
-      <div className="finance-report-tabs" role="tablist" aria-label="Report type">
-        <button className={`fd-control${reportType === "service" ? " fd-primary" : ""}`} type="button" role="tab"
-          aria-selected={reportType === "service"} onClick={() => { setReportType("service"); setPage(1); }}>
-          Service report
-        </button>
-        <button className={`fd-control${reportType === "employee" ? " fd-primary" : ""}`} type="button" role="tab"
-          aria-selected={reportType === "employee"} onClick={() => { setReportType("employee"); setPage(1); }}>
-          Employee report
-        </button>
-        <div className="fd-field finance-report-date"><label htmlFor="service-report-start">Date range</label><input className="fd-input" id="service-report-start" name="startDate" type="date" value={from || (options.data?.business_date ? `${options.data.business_date.slice(0, 7)}-01` : "")} onChange={(event) => { setFrom(event.target.value); setPage(1); }} /></div>
-        <div className="fd-field finance-report-date"><label htmlFor="service-report-end">To</label><input className="fd-input" id="service-report-end" name="endDate" type="date" value={to || options.data?.business_date || ""} onChange={(event) => { setTo(event.target.value); setPage(1); }} /></div>
-      </div>
 
       <section className="finance-kpi-grid finance-sales-kpis" aria-label={`${reportType} report totals`}>
         <article className="fd-card finance-kpi-card">
@@ -63,18 +51,34 @@ export default function ServiceEmployeeReportsPage() {
       </section>
 
       <section className="fd-card fd-page-panel fd-register-panel" aria-label={`${reportType} report records`}>
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>{reportType === "employee" ? "Employee performance" : "Service performance"}</h2>
+        </header>
+        <div className="finance-report-tabs fd-table-filter-group" role="tablist" aria-label="Report type">
+          <button className={`fd-control${reportType === "service" ? " fd-primary" : ""}`} type="button" role="tab"
+            aria-selected={reportType === "service"} onClick={() => { setReportType("service"); setPage(1); }}>
+            Service report
+          </button>
+          <button className={`fd-control${reportType === "employee" ? " fd-primary" : ""}`} type="button" role="tab"
+            aria-selected={reportType === "employee"} onClick={() => { setReportType("employee"); setPage(1); }}>
+            Employee report
+          </button>
+          <div className="fd-field finance-report-date"><label htmlFor="service-report-start">Date range</label><input className="fd-input" id="service-report-start" name="startDate" type="date" value={from || (options.data?.business_date ? `${options.data.business_date.slice(0, 7)}-01` : "")} onChange={(event) => { setFrom(event.target.value); setPage(1); }} /></div>
+          <div className="fd-field finance-report-date"><label htmlFor="service-report-end">To</label><input className="fd-input" id="service-report-end" name="endDate" type="date" value={to || options.data?.business_date || ""} onChange={(event) => { setTo(event.target.value); setPage(1); }} /></div>
+        </div>
         <DetailTable title="Service and employee performance" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <header className="fd-card-heading finance-summary-heading">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2>{reportType === "employee" ? "Employee performance" : "Service performance"}</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="service-employee-search" name="reportSearch" type="search"
-                aria-label={reportType === "employee" ? "Search employees" : "Search services"}
-                placeholder={reportType === "employee" ? "Search employee..." : "Search service..."}
-                value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+            <header className="fd-card-heading finance-summary-heading fd-table-toolbar">
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="service-employee-search" name="reportSearch" type="search"
+                    aria-label={reportType === "employee" ? "Search employees" : "Search services"}
+                    placeholder={reportType === "employee" ? "Search employee..." : "Search service..."}
+                    value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </header>
           )}>
           <thead>

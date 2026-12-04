@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import { useFrontDeskData, useFrontDeskSave } from "./frontDeskApi";
@@ -18,7 +19,8 @@ export default function WalkInCheckInPage() {
   const [page, setPage] = useState(1);
   const options = useFrontDeskData(tab === "walk-in" ? "/front-desk/form-options" : "/appointments",
     tab === "walk-in" ? { search: search.trim() } : { search: search.trim(), status: "confirmed", per_page: 25 });
-  const queue = useFrontDeskData("/visits", { status: "waiting", page, per_page: TABLE_PAGE_SIZE, search: query.trim() });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const queue = useFrontDeskData("/visits", { status: "waiting", page, per_page: TABLE_PAGE_SIZE, search: query.trim(), ...filters });
   const { save, pending } = useFrontDeskSave();
   const records = tab === "walk-in" ? options.data?.customers?.data ?? [] : options.data?.data ?? [];
 
@@ -120,16 +122,26 @@ export default function WalkInCheckInPage() {
         </form>
       </section>
       <section className="fd-card fd-page-panel fd-queue-panel" aria-labelledby="waiting-queue-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 id="waiting-queue-title">Waiting queue</h2>
+        </header>
         <DetailTable title="Waiting queue" result={queue} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <header className="fd-card-heading fd-queue-heading">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2 id="waiting-queue-title">Waiting queue</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="waiting-queue-search" name="queueSearch" type="search" aria-label="Search waiting queue"
-                placeholder="Search queue..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+            <header className="fd-card-heading fd-queue-heading fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <label className="fd-control fd-detail-filter">
+                  <span>Arrival date</span>
+                  <input type="date" value={filters.arrival_date ?? ""} onChange={(event) => changeFilter("arrival_date", event.target.value)} />
+                </label>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="waiting-queue-search" name="queueSearch" type="search" aria-label="Search waiting queue"
+                    placeholder="Search queue..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </header>
           )}>
           <thead>

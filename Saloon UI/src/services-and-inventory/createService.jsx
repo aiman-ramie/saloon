@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import FrontDeskHeader from "../layout/FrontDeskHeader.jsx";
 import SalonIcon from "../layout/SalonIcon.jsx";
+import ServiceCategoryManager from "./ServiceCategoryManager.jsx";
 import SettingsLoad from "../salon-settings/SettingsLoad.jsx";
 import { useInventoryData, useInventorySave } from "./inventoryApi";
 
@@ -18,6 +19,8 @@ function ServiceForm({ data }) {
   const navigate = useNavigate();
   const editingService = data.service;
   const { save, pending } = useInventorySave();
+  const [category, setCategory] = useState(editingService?.category ?? "");
+  const categories = [...new Set([...(data.categories ?? []), category].filter(Boolean))];
 
   function submit(event) {
     event.preventDefault();
@@ -30,9 +33,14 @@ function ServiceForm({ data }) {
   return (
     <div className="fd-dashboard fd-workflow-page">
       <FrontDeskHeader title={editingService ? "Update service" : "Create service"} />
-      <Link className="fd-back-link" to="/services-and-inventory/service-catalog">
-        <SalonIcon name="back" />Back to service catalog
-      </Link>
+      <div className="si-service-form-nav">
+        <Link className="fd-back-link" to="/services-and-inventory/service-catalog">
+          <SalonIcon name="back" />Back to service catalog
+        </Link>
+        <ServiceCategoryManager disabled={pending} onAdd={setCategory}
+          onRename={(oldName, newName) => setCategory((current) => current === oldName ? newName : current)}
+          onDelete={(name) => setCategory((current) => current === name ? "" : current)} />
+      </div>
       <form className="fd-card fd-page-panel fd-form-panel" onSubmit={submit}>
         <h2 className="fd-section-title">Service details</h2>
         <div className="fd-form-grid">
@@ -43,12 +51,10 @@ function ServiceForm({ data }) {
           </div>
           <div className="fd-field">
             <label htmlFor="service-category">Category <span className="fd-required">*</span></label>
-            <select className="fd-input" id="service-category" name="category" required defaultValue={editingService?.category || ""}>
-              <option value="" disabled>Select category</option>
-              <option value="Hair">Hair</option>
-              <option value="Beard">Beard</option>
-              <option value="Skin">Skin</option>
-              <option value="Nails">Nails</option>
+            <select className="fd-input" id="service-category" name="category" required value={category}
+              onChange={(event) => setCategory(event.target.value)}>
+                <option value="" disabled>{editingService && !editingService.category ? "Pending category" : "Select category"}</option>
+              {categories.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </div>
           <div className="fd-field">

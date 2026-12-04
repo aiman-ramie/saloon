@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
@@ -12,7 +13,8 @@ export default function CustomerHistoryPage() {
   const { customerId } = useParams();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const result = useFrontDeskData(`/customers/${customerId}/history`, { page, per_page: TABLE_PAGE_SIZE, search: query.trim() });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = useFrontDeskData(`/customers/${customerId}/history`, { page, per_page: TABLE_PAGE_SIZE, search: query.trim(), ...filters });
   const customer = (result.data ?? result.previousData)?.customer;
   const visits = result.data?.visits;
   return (
@@ -29,16 +31,37 @@ export default function CustomerHistoryPage() {
           <article className="fd-card fd-customer-stat"><SalonIcon name="calendar" /><div><span>Last visit</span><strong>{customer.last_visit ?? "—"}</strong></div></article>
           <article className="fd-card fd-customer-stat"><SalonIcon name="coins" /><div><span>Lifetime paid</span><strong>{customer.currency} {customer.lifetime_paid ?? 0}</strong></div></article>
         </div>
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>Visit history</h2>
+        </header>
         <DetailTable title="Visit history" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar fd-history-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2>Visit history</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="visit-history-search" name="visitHistorySearch" type="search" aria-label="Search visit history"
-                placeholder="Search visit history..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+            <div className="fd-register-toolbar fd-history-toolbar fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <select className="fd-control fd-detail-filter" aria-label="All visit statuses" value={filters.status ?? ""} onChange={(event) => changeFilter("status", event.target.value)}>
+                  <option value="">All visit statuses</option>
+                  <option value="waiting">Waiting</option>
+                  <option value="in_service">In service</option>
+                  <option value="completed">Completed</option>
+                  <option value="left_without_service">Left without service</option>
+                </select>
+                <label className="fd-control fd-detail-filter">
+                  <span>From</span>
+                  <input type="date" value={filters.from ?? ""} onChange={(event) => changeFilter("from", event.target.value)} />
+                </label>
+                <label className="fd-control fd-detail-filter">
+                  <span>To</span>
+                  <input type="date" value={filters.to ?? ""} onChange={(event) => changeFilter("to", event.target.value)} />
+                </label>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="visit-history-search" name="visitHistorySearch" type="search" aria-label="Search visit history"
+                    placeholder="Search visit history..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

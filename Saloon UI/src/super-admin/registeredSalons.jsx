@@ -48,28 +48,36 @@ export default function RegisteredSalonsPage() {
         <p>View and manage all registered salons, their packages, renewal status and access.</p>
         <Link className="fd-control fd-primary" to="/super-admin/create-salon"><SalonIcon name="home" />Create salon</Link>
       </div>
-      <section className="fd-card sa-filter-panel" aria-label="Filter salons">
-        <label className="fd-field" htmlFor="sa-status-filter"><span>Status</span>
-          <select className="fd-input" id="sa-status-filter" name="status" value={status} onChange={(event) => { setStatusFilter(event.target.value || null); setPage(1); }}>
-            <option value="">All statuses</option>
-            {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>
-        <label className="fd-field" htmlFor="sa-package-filter"><span>Package</span>
-          <select className="fd-input" id="sa-package-filter" name="package" value={packageFilter} onChange={(event) => { setPackageFilter(event.target.value); setPage(1); }}>
-            <option value="">All packages</option>
-            {options.data?.packages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-        </label>
-        <label className="fd-control fd-search fd-page-search sa-salon-search">
-          <SalonIcon name="search" />
-          <input id="sa-salon-search" name="salonSearch" type="search" maxLength={120} aria-label="Search salons by name, owner or phone"
-            placeholder="Search by salon name, owner or phone" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-        </label>
-      </section>
       {options.error && !result.error && <p className="fd-form-error" role="alert">{options.error}</p>}
       <section className="fd-card fd-page-panel sa-salon-list-panel" aria-label="Salon directory">
-        <DetailTable title="Registered salons" result={result} className="table align-middle mb-0 fd-table fd-workflow-table sa-salon-table">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>Registered salons</h2>
+        </header>
+        <DetailTable title="Registered salons" result={result} className="table align-middle mb-0 fd-table fd-workflow-table sa-salon-table"
+          toolbar={(downloadControls) => (
+            <div className="fd-register-toolbar fd-table-toolbar">
+              <label className="fd-field" htmlFor="sa-status-filter"><span>Status</span>
+                <select className="fd-input" id="sa-status-filter" name="status" value={status} onChange={(event) => { setStatusFilter(event.target.value || null); setPage(1); }}>
+                  <option value="">All statuses</option>
+                  {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </label>
+              <label className="fd-field" htmlFor="sa-package-filter"><span>Package</span>
+                <select className="fd-input" id="sa-package-filter" name="package" value={packageFilter} onChange={(event) => { setPackageFilter(event.target.value); setPage(1); }}>
+                  <option value="">All packages</option>
+                  {options.data?.packages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search sa-salon-search">
+                  <SalonIcon name="search" />
+                  <input id="sa-salon-search" name="salonSearch" type="search" maxLength={120} aria-label="Search salons by name, owner or phone"
+                    placeholder="Search by salon name, owner or phone" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
+            </div>
+          )}>
           <thead>
             <tr>
               <th scope="col">Salon name</th><th scope="col">Owner</th><th scope="col">Phone</th>

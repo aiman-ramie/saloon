@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -25,7 +26,8 @@ export default function EmployeeProfilePage() {
   const details = useHrData(`/employees/${employeeId}/profile`);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const result = useHrPage("/salary-payments", query, page, { employee_id: employeeId });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = useHrPage("/salary-payments", query, page, { employee_id: employeeId, ...filters });
   if (!details.data) return <SettingsLoad result={details} />;
   const employee = employeeRow({ ...details.data.employee, fixed_monthly_salary: details.data.fixed_monthly_salary });
   const rows = (result.data?.data ?? []).map(paymentRow);
@@ -79,16 +81,31 @@ export default function EmployeeProfilePage() {
       </section>
 
       <section className="fd-card fd-page-panel fd-register-panel ehr-profile-history" aria-labelledby="employee-salary-history-title">
+          <header className="fd-card-heading fd-table-section-heading">
+            <h2 id="employee-salary-history-title">Salary history</h2>
+          </header>
           <DetailTable title="Salary history" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
             toolbar={(downloadControls) => (
-              <header className="fd-card-heading">
-                <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2 id="employee-salary-history-title">Salary history</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="profile-salary-search" name="salaryHistorySearch" type="search" maxLength={120} aria-label="Search salary history"
-                placeholder="Search by salary month…" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+              <header className="fd-card-heading fd-table-toolbar">
+                <div className="fd-detail-filters">
+                <label className="fd-control fd-detail-filter">
+                  <span>Salary month</span>
+                  <input type="month" value={filters.salary_month ?? ""} onChange={(event) => changeFilter("salary_month", event.target.value)} />
+                </label>
+                <select className="fd-control fd-detail-filter" aria-label="All payment methods" value={filters.payment_method ?? ""} onChange={(event) => changeFilter("payment_method", event.target.value)}>
+                  <option value="">All payment methods</option>
+                  <option value="cash">Cash</option>
+                  <option value="bank_transfer">Bank transfer</option>
+                </select>
+              </div>
+              <div className="fd-table-search-tools">
+                  <label className="fd-control fd-search fd-page-search">
+                    <SalonIcon name="search" />
+                    <input id="profile-salary-search" name="salaryHistorySearch" type="search" maxLength={120} aria-label="Search salary history"
+                      placeholder="Search by salary month…" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                  </label>
+                  <div className="fd-table-filter-exports">{downloadControls}</div>
+                </div>
               </header>
             )}>
             <thead>

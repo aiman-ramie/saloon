@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import { useFrontDeskData } from "./frontDeskApi";
@@ -11,7 +12,8 @@ import CardCarousel from "../layout/CardCarousel.jsx";
 export default function LiveFloorPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const result = useFrontDeskData("/front-desk/live-floor", { page, per_page: TABLE_PAGE_SIZE, search: search.trim() });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = useFrontDeskData("/front-desk/live-floor", { page, per_page: TABLE_PAGE_SIZE, search: search.trim(), ...filters });
   const chairs = (result.data ?? (result.loading ? result.previousData : undefined))?.chairs ?? [];
   const reservations = result.data?.upcoming_reservations;
   return (
@@ -46,15 +48,30 @@ export default function LiveFloorPage() {
         </article>)}
       </CardCarousel>
       <section className="fd-card fd-page-panel fd-register-panel fd-live-reservations">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>Upcoming reservations</h2>
+        </header>
         <DetailTable title="Upcoming reservations" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <header className="fd-card-heading">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <h2>Upcoming reservations</h2><label className="fd-control fd-search fd-page-search">
-            <SalonIcon name="search" />
-            <input type="search" aria-label="Search reservations" placeholder="Search reservations..." value={search}
-              onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
-          </label>
+            <header className="fd-card-heading fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <label className="fd-control fd-detail-filter">
+                  <span>Reservation date</span>
+                  <input type="date" value={filters.date ?? ""} onChange={(event) => changeFilter("date", event.target.value)} />
+                </label>
+                <select className="fd-control fd-detail-filter" aria-label="All chairs" value={filters.chair_id ?? ""} onChange={(event) => changeFilter("chair_id", event.target.value)}>
+                  <option value="">All chairs</option>
+                  {chairs.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                            <SalonIcon name="search" />
+                            <input type="search" aria-label="Search reservations" placeholder="Search reservations..." value={search}
+                onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+                          </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </header>
           )}>
           <thead>

@@ -59,11 +59,12 @@ it('exercises every registered API route through the salon workflows', function 
     expect($session['id'])->toBe($admin->id)->and($session['salon_brand']['name'])->not->toBeEmpty();
     $post('/auth/logout', [], 200);
     $user = null;
-    $send('POST', '/auth/login', ['username' => $admin->email, 'password' => 'InitialTestPass2026'], 422);
+    $post('/auth/login', ['username' => $admin->email, 'password' => 'InitialTestPass2026'], 200);
+    $post('/auth/logout', [], 200);
     $user = $admin;
     $send('GET', '/platform/dashboard', [], 403);
     $user = $platform;
-    $get('/platform/dashboard?per_page=2');
+    $get('/platform/dashboard?per_page=2&expires_within=7&package_id=1');
     $get('/platform/salons?search=salon&per_page=2&page=2');
     $form = $get('/platform/salons/create');
     expect($form['currencies'])->toBe(['PKR', 'USD', 'AED']);
@@ -185,6 +186,9 @@ it('exercises every registered API route through the salon workflows', function 
     $firstStock = $post("/products/$product/add-quantity", ['quantity' => 1], 201, 'coverage-stock');
     expect($post("/products/$product/add-quantity", ['quantity' => 1], 201, 'coverage-stock'))->toBe($firstStock);
     $post("/products/$product/adjust", ['direction' => 'decrease', 'quantity' => 1, 'reason' => 'Count correction']);
+    $serviceCategory = $post('/services/categories', ['name' => 'Hair'])['id'];
+    expect($get('/services/categories')[0]['service_count'])->toBe(0);
+    $send('POST', '/services/categories', ['name' => 'hair'], 422)->assertJsonValidationErrors('name');
     $serviceInput = ['name' => 'Coverage Cut', 'category' => 'Hair', 'base_price' => '500',
         'inventory' => [['product_id' => $product, 'quantity' => '0.250']]];
     $service = $post('/services', $serviceInput)['id'];
@@ -198,6 +202,8 @@ it('exercises every registered API route through the salon workflows', function 
     }
 
     expect($get('/services?search=nonexistent-service')['categories'])->toContain('Hair');
+    expect($get('/services/create')['categories'])->toContain('Hair');
+    expect($get("/services/$service")['categories'])->toContain('Hair');
     expect($get('/services?category=Hair&active=1')['data'][0]['id'])->toBe($service);
     expect($get("/products/$product"))->not->toHaveKey('category');
     expect($get('/inventory/overview?per_page=1')['alert_page'])->toHaveKey('total');
@@ -287,6 +293,10 @@ it('exercises every registered API route through the salon workflows', function 
     $arrived = $get('/appointments?status=checked_in&search=Coverage%20Customer')['data'][0];
     expect($arrived['visit_id'])->toBe($visit)->and($arrived['visit_status'])->toBe('waiting');
     $post("/visits/$visit/left-without-service", [], 200);
+    expect($get("/customers?visit_status=left_without_service&last_visit=$date&per_page=1")['data'][0]['id'])->toBe($customer);
+    expect($get("/customers?visit_status=completed&last_visit=$date")['total'])->toBe(0);
+    expect($get("/customers/$customer/history?status=left_without_service&to=$date")['visits']['data'][0]['id'])->toBe($visit);
+    $get("/front-desk/live-floor?date=$date&chair_id=$chair");
     $filters = "date=$date&employee_id=$employee&search=Coverage%20Customer&per_page=1";
     expect($get("/appointments?$filters&status=left_without_service")['data'][0]['id'])->toBe($appointment);
     expect($get("/appointments?$filters&status=checked_in")['total'])->toBe(0);
@@ -297,6 +307,7 @@ it('exercises every registered API route through the salon workflows', function 
         ->and($dashboard['appointments']['total'])->toBe(1)
         ->and($dashboard['appointments']['data'][0]['id'])->toBe($appointment);
     $walkIn = $post('/visits/walk-in', ['customer_id' => $customer])['id'];
+    expect($get("/visits?status=waiting&arrival_date=$date")['data'][0]['id'])->toBe($walkIn);
     $assignmentPath = "/visits/assignment-options?service_ids%5B0%5D=$service";
     $available = $get("$assignmentPath&visit_id=$walkIn");
     expect(array_column($available['employees'], 'id'))->toContain($employee)->not->toContain($secondStylist);
@@ -304,6 +315,7 @@ it('exercises every registered API route through the salon workflows', function 
     $assigned = $post('/visits/assign-service', ['visit_id' => $walkIn, 'chair_id' => $chair] + $bookingInput);
     expect($assigned['visit']['started_at'])->not->toBeNull();
     expect($get("/visits/$walkIn")['visit']['started_at'])->toBe($assigned['visit']['started_at']);
+    expect($get("/visits?status=in_service&chair_id=$chair&employee_id=$employee")['data'][0]['id'])->toBe($walkIn);
     $ticket = $assigned['ticket']['id'];
     $occupied = $get($assignmentPath);
     expect(array_column($occupied['chairs'], 'id'))->not->toContain($chair);
@@ -380,7 +392,8 @@ it('exercises every registered API route through the salon workflows', function 
         ->and($preview['cash_salary_payments'])->toBe('450.00');
     $send('POST', '/daily-closings', ['business_date' => $date, 'counted_cash' => '610'], 422)->assertJsonValidationErrors(['closing_notes']);
     $closing = $post('/daily-closings', ['business_date' => $date, 'counted_cash' => '620'])['id'];
-    $get('/daily-closings');
+    expect($get("/daily-closings?variance=balanced&from=$date&to=$date")['data'][0]['id'])->toBe($closing);
+    expect($get('/daily-closings?variance=short')['total'])->toBe(0);
     expect($get("/daily-closings/$closing")['actor'])->toBe($admin->name);
     $sales = $get('/reports/sales-and-collections?compare=1&payment_method=cash');
     expect($sales['metrics']['net_collected'])->toBe('1000.00');
@@ -404,6 +417,16 @@ it('exercises every registered API route through the salon workflows', function 
     $employeeReport = $get('/reports/service-and-employee?group_by=employee&search=Coverage&per_page=1');
     expect($employeeReport['performance']['data'][0]['employee_id'])->toBe($employee)
         ->and($employeeReport['performance']['total'])->toBe(1);
+
+    expect($get('/services/categories')[0]['service_count'])->toBe(1);
+    $user = $other;
+    $send('DELETE', "/services/categories/$serviceCategory", [], 404);
+    $user = $admin;
+    $patch("/services/categories/$serviceCategory", ['name' => 'Hair styling']);
+    expect($get("/services/$service")['service']['category'])->toBe('Hair styling');
+    $send('DELETE', "/services/categories/$serviceCategory");
+    expect($get('/services?category_pending=1')['data'][0]['id'])->toBe($service);
+    expect($get("/services/$service")['service']['category'])->toBeNull();
 
     // Every registered route needs a successful request, including parameterized routes.
     $expected = collect(Route::getRoutes()->getRoutes())

@@ -44,10 +44,12 @@ export default function ChairsManagementPage() {
       <p className="settings-page-description">Manage your salon chairs, their details, status, and live state.</p>
 
       <section className="fd-card fd-page-panel fd-register-panel settings-chair-panel" aria-label="Salon chairs">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>Chairs</h2>
+        </header>
         <DetailTable title="Chairs" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="settings-list-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
+            <div className="settings-list-toolbar fd-table-toolbar">
             <div className="fd-field settings-status-filter">
               <label htmlFor="chair-status-filter">Status</label>
               <select className="fd-input" id="chair-status-filter" name="status" value={statusFilter}
@@ -57,15 +59,18 @@ export default function ChairsManagementPage() {
                 <option>Inactive</option>
               </select>
             </div>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="chair-search" name="chairSearch" type="search" maxLength={120} aria-label="Search chairs"
-                placeholder="Search by chair or customer name" value={query} onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }} />
-            </label>
             <Link className="fd-control fd-primary" to="/salon-settings/chair-form"><SalonIcon name="plus" />Add chair</Link>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="chair-search" name="chairSearch" type="search" maxLength={120} aria-label="Search chairs"
+                    placeholder="Search by chair or customer name" value={query} onChange={(event) => {
+                      setQuery(event.target.value);
+                      setPage(1);
+                    }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

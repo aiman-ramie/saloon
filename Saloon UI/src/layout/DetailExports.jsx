@@ -89,7 +89,7 @@ export default function DetailExports({ title, brand, table, disabled = false })
     <div className="fd-detail-exports" ref={control} data-export-omit>
       <button className="fd-control fd-icon-control" type="button" aria-label={`Export ${title}`}
         title="Export" disabled={pending || disabled} popovertarget={menuId} onClick={positionMenu}>
-        <SalonIcon name="download" size={18} />
+        <SalonIcon name="fileExport" size={18} />
       </button>
       <div className="appointment-row-actions fd-export-menu" id={menuId} ref={menu} popover="auto" aria-label={`Export ${title}`}>
         {Object.entries(formats).filter(([format]) => table || format === "pdf").map(([format, { label, icon }]) => (

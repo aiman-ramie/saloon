@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
@@ -15,7 +16,8 @@ export default function DailyClosingPage() {
   const [page, setPage] = useState(1);
   const options = useFinanceData("/expenses/form-options");
   const businessDate = options.data?.business_date;
-  const result = useFinanceData("/daily-closings", { page, per_page: TABLE_PAGE_SIZE, search: query.trim() });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = useFinanceData("/daily-closings", { page, per_page: TABLE_PAGE_SIZE, search: query.trim(), ...filters });
   const latest = useFinanceData("/daily-closings", { per_page: 1 });
   const previous = latest.data?.data[0];
   const closedToday = previous?.business_date === businessDate && Boolean(businessDate);
@@ -62,19 +64,39 @@ export default function DailyClosingPage() {
       </section>
 
       <section className="fd-card fd-page-panel fd-register-panel finance-closing-history" aria-labelledby="prior-closes-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 id="prior-closes-title">Prior closes</h2>
+        </header>
         <DetailTable title="Closing history" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <header className="fd-card-heading finance-summary-heading">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2 id="prior-closes-title">Prior closes</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="prior-close-search" name="priorCloseSearch" type="search" aria-label="Search prior closes"
-                placeholder="Search prior closes..." value={query} onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }} />
-            </label>
+            <header className="fd-card-heading finance-summary-heading fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <label className="fd-control fd-detail-filter">
+                  <span>From</span>
+                  <input type="date" value={filters.from ?? ""} onChange={(event) => changeFilter("from", event.target.value)} />
+                </label>
+                <label className="fd-control fd-detail-filter">
+                  <span>To</span>
+                  <input type="date" value={filters.to ?? ""} onChange={(event) => changeFilter("to", event.target.value)} />
+                </label>
+                <select className="fd-control fd-detail-filter" aria-label="All cash variances" value={filters.variance ?? ""} onChange={(event) => changeFilter("variance", event.target.value)}>
+                  <option value="">All cash variances</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="short">Short</option>
+                  <option value="over">Over</option>
+                </select>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="prior-close-search" name="priorCloseSearch" type="search" aria-label="Search prior closes"
+                    placeholder="Search prior closes..." value={query} onChange={(event) => {
+                      setQuery(event.target.value);
+                      setPage(1);
+                    }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </header>
           )}>
           <thead>

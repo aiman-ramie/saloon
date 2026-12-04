@@ -38,38 +38,6 @@ export default function FinanceOverviewPage() {
       </FrontDeskHeader>
       <SettingsLoad compact result={options} />
 
-      <section className="fd-card fd-page-panel finance-filter-panel" aria-label="Finance report filters">
-        <div className="fd-field">
-          <label htmlFor="finance-start-date">Date range</label>
-          <input className="fd-input" id="finance-start-date" name="startDate" type="date" value={startDate || (options.data?.business_date ? `${options.data.business_date.slice(0, 7)}-01` : "")}
-            onChange={(event) => { setStartDate(event.target.value); setPage(1); }} />
-        </div>
-        <div className="fd-field">
-          <label htmlFor="finance-end-date">To</label>
-          <input className="fd-input" id="finance-end-date" name="endDate" type="date" value={endDate || options.data?.business_date || ""}
-            onChange={(event) => { setEndDate(event.target.value); setPage(1); }} />
-        </div>
-        <div className="fd-field">
-          <label htmlFor="finance-payment-method">Payment method</label>
-          <select className="fd-input" id="finance-payment-method" name="paymentMethod" value={paymentMethod}
-            onChange={(event) => { setPaymentMethod(event.target.value); setPage(1); }}>
-            <option value="">All payment methods</option>
-            <option value="cash">Cash</option>
-            <option value="bank_transfer">Bank transfer</option>
-          </select>
-        </div>
-        <label className="finance-compare-toggle" htmlFor="finance-compare">
-          <input id="finance-compare" name="comparePeriods" type="checkbox" checked={comparePeriods}
-            onChange={(event) => setComparePeriods(event.target.checked)} />
-          Compare periods
-        </label>
-        {comparison && (
-          <div className="finance-field-full">
-            Previous period {formatFinanceDate(comparison.period.from)} to {formatFinanceDate(comparison.period.to)}
-            {" · "}Net collections {money(comparison.metrics.net_collected)}
-          </div>
-        )}
-      </section>
 
       <section className="finance-kpi-grid" aria-label="Finance summary">
         <article className="fd-card finance-kpi-card">
@@ -91,19 +59,55 @@ export default function FinanceOverviewPage() {
       </section>
 
       <section className="fd-card fd-page-panel fd-register-panel finance-summary-panel" aria-labelledby="daily-finance-summary-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 id="daily-finance-summary-title">Daily Summary</h2>
+        </header>
+        <section className="finance-filter-panel fd-table-filter-group" aria-label="Finance report filters">
+          <div className="fd-field">
+            <label htmlFor="finance-start-date">Date range</label>
+            <input className="fd-input" id="finance-start-date" name="startDate" type="date" value={startDate || (options.data?.business_date ? `${options.data.business_date.slice(0, 7)}-01` : "")}
+              onChange={(event) => { setStartDate(event.target.value); setPage(1); }} />
+          </div>
+          <div className="fd-field">
+            <label htmlFor="finance-end-date">To</label>
+            <input className="fd-input" id="finance-end-date" name="endDate" type="date" value={endDate || options.data?.business_date || ""}
+              onChange={(event) => { setEndDate(event.target.value); setPage(1); }} />
+          </div>
+          <div className="fd-field">
+            <label htmlFor="finance-payment-method">Payment method</label>
+            <select className="fd-input" id="finance-payment-method" name="paymentMethod" value={paymentMethod}
+              onChange={(event) => { setPaymentMethod(event.target.value); setPage(1); }}>
+              <option value="">All payment methods</option>
+              <option value="cash">Cash</option>
+              <option value="bank_transfer">Bank transfer</option>
+            </select>
+          </div>
+          <label className="finance-compare-toggle" htmlFor="finance-compare">
+            <input id="finance-compare" name="comparePeriods" type="checkbox" checked={comparePeriods}
+              onChange={(event) => setComparePeriods(event.target.checked)} />
+            Compare periods
+          </label>
+          {comparison && (
+            <div className="finance-field-full">
+              Previous period {formatFinanceDate(comparison.period.from)} to {formatFinanceDate(comparison.period.to)}
+              {" · "}Net collections {money(comparison.metrics.net_collected)}
+            </div>
+          )}
+        </section>
         <DetailTable title="Daily financial summary" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <header className="fd-card-heading finance-summary-heading">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2 id="daily-finance-summary-title">Daily Summary</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="finance-summary-search" name="summarySearch" type="search" aria-label="Search daily summary"
-                placeholder="Search by date..." value={query} onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }} />
-            </label>
+            <header className="fd-card-heading finance-summary-heading fd-table-toolbar">
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="finance-summary-search" name="summarySearch" type="search" aria-label="Search daily summary"
+                    placeholder="Search by date..." value={query} onChange={(event) => {
+                      setQuery(event.target.value);
+                      setPage(1);
+                    }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </header>
           )}>
           <thead>

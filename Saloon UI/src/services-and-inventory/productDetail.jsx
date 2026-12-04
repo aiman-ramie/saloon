@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -14,7 +15,8 @@ export default function ProductDetailPage() {
   const [query, setQuery] = useState("");
   const [requestedPage, setPage] = useState(1);
   const details = useInventoryData(`/products/${productId}`);
-  const result = useInventoryPage(`/products/${productId}/stock-history`, query, requestedPage);
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = useInventoryPage(`/products/${productId}/stock-history`, query, requestedPage, filters);
   const recent = useInventoryData(`/products/${productId}/stock-history`, { per_page: 6 });
   if (!details.data) return <SettingsLoad result={details} />;
 
@@ -78,19 +80,40 @@ export default function ProductDetailPage() {
         </section>
 
         <section className="fd-card fd-page-panel fd-register-panel" aria-labelledby="product-movements-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 className="fd-table-heading" id="product-movements-title">Movement history</h2>
+        </header>
         <DetailTable title="Movement history" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <h2 className="fd-table-heading" id="product-movements-title">Movement history</h2>
-              <label className="fd-control fd-search fd-page-search">
-                <SalonIcon name="search" />
-                <input id="product-movement-search" name="productMovementSearch" type="search" maxLength={120} aria-label="Search inventory movements"
-                  placeholder="Search movements..." value={query} onChange={(event) => {
-                    setQuery(event.target.value);
-                    setPage(1);
-                  }} />
-              </label>
+            <div className="fd-register-toolbar fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <select className="fd-control fd-detail-filter" aria-label="All movements" value={filters.kind ?? ""} onChange={(event) => changeFilter("kind", event.target.value)}>
+                  <option value="">All movements</option>
+                  <option value="receipt">Receipt</option>
+                  <option value="checkout">Sale</option>
+                  <option value="correction">Correction</option>
+                  <option value="add_quantity">Add quantity</option>
+                </select>
+                <label className="fd-control fd-detail-filter">
+                  <span>From</span>
+                  <input type="date" value={filters.from ?? ""} onChange={(event) => changeFilter("from", event.target.value)} />
+                </label>
+                <label className="fd-control fd-detail-filter">
+                  <span>To</span>
+                  <input type="date" value={filters.to ?? ""} onChange={(event) => changeFilter("to", event.target.value)} />
+                </label>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="product-movement-search" name="productMovementSearch" type="search" maxLength={120} aria-label="Search inventory movements"
+                    placeholder="Search movements..." value={query} onChange={(event) => {
+                      setQuery(event.target.value);
+                      setPage(1);
+                    }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
               <thead>

@@ -44,6 +44,8 @@ class ApiSuccessMessage
         'cancelLeave' => 'Leave cancelled.',
         'recordSalaryPayment' => 'Salary payment recorded.',
         'saveService' => ['Service created.', 'Service updated.'],
+        'saveCategory' => ['Service category added.', 'Service category renamed.'],
+        'deleteCategory' => 'Service category deleted.',
         'activateService' => 'Service is available for booking.',
         'deactivateService' => 'Service deactivated.',
         'saveProduct' => ['Product added.', 'Product details updated.'],

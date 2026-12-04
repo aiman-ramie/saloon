@@ -50,38 +50,6 @@ export default function ExpensesRegisterPage() {
         <Link className="fd-control" to="/services-and-inventory/product-form"><SalonIcon name="box" />Add product</Link>
       </FrontDeskHeader>
 
-      <section className="fd-card fd-page-panel finance-expense-filters" aria-label="Expense filters">
-        <div className="fd-field">
-          <label htmlFor="expense-month">Month</label>
-          <input className="fd-input" id="expense-month" name="month" type="month" value={month}
-            onChange={(event) => { setMonth(event.target.value); setPage(1); }} />
-        </div>
-        <div className="fd-field">
-          <label htmlFor="expense-category-filter">Category</label>
-          <select className="fd-input" id="expense-category-filter" name="category" value={category}
-            onChange={(event) => { setCategory(event.target.value); setPage(1); }}>
-            <option value="">All categories</option>
-            {options.data?.categories.map((expenseCategory) => <option key={expenseCategory} value={expenseCategory}>{financeLabel(expenseCategory)}</option>)}
-          </select>
-        </div>
-        <div className="fd-field">
-          <label htmlFor="expense-payment-filter">Payment method</label>
-          <select className="fd-input" id="expense-payment-filter" name="paymentMethod" value={paymentMethod}
-            onChange={(event) => { setPaymentMethod(event.target.value); setPage(1); }}>
-            <option value="">All payment methods</option>
-            {options.data?.payment_methods.map((method) => <option key={method} value={method}>{financeLabel(method)}</option>)}
-          </select>
-        </div>
-        <div className="fd-field">
-          <label htmlFor="expense-status-filter">Status</label>
-          <select className="fd-input" id="expense-status-filter" name="status" value={status}
-            onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
-            <option value="">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="finalized">Finalized</option>
-          </select>
-        </div>
-      </section>
 
       <SettingsLoad compact result={options} />
       <div className="finance-expense-overview">
@@ -105,20 +73,60 @@ export default function ExpensesRegisterPage() {
         </section>
       </div>
 
-      <div className="finance-list-toolbar">
-        <Link className="fd-control fd-primary" to="/finance-and-reports/expense-form"><SalonIcon name="plus" />Add expense</Link>
-        <label className="fd-control fd-search fd-page-search">
-          <SalonIcon name="search" />
-          <input id="expense-search" name="expenseSearch" type="search" aria-label="Search expenses"
-            placeholder="Search expenses..." value={query} onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }} />
-        </label>
-      </div>
 
       <section className="fd-card fd-page-panel fd-register-panel" aria-label="Expenses">
-        <DetailTable title="Expenses register" result={result} className="table align-middle mb-0 fd-table fd-workflow-table">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>Expenses register</h2>
+        </header>
+        <section className="finance-expense-filters fd-table-filter-group" aria-label="Expense filters">
+          <div className="fd-field">
+            <label htmlFor="expense-month">Month</label>
+            <input className="fd-input" id="expense-month" name="month" type="month" value={month}
+              onChange={(event) => { setMonth(event.target.value); setPage(1); }} />
+          </div>
+          <div className="fd-field">
+            <label htmlFor="expense-category-filter">Category</label>
+            <select className="fd-input" id="expense-category-filter" name="category" value={category}
+              onChange={(event) => { setCategory(event.target.value); setPage(1); }}>
+              <option value="">All categories</option>
+              {options.data?.categories.map((expenseCategory) => <option key={expenseCategory} value={expenseCategory}>{financeLabel(expenseCategory)}</option>)}
+            </select>
+          </div>
+          <div className="fd-field">
+            <label htmlFor="expense-payment-filter">Payment method</label>
+            <select className="fd-input" id="expense-payment-filter" name="paymentMethod" value={paymentMethod}
+              onChange={(event) => { setPaymentMethod(event.target.value); setPage(1); }}>
+              <option value="">All payment methods</option>
+              {options.data?.payment_methods.map((method) => <option key={method} value={method}>{financeLabel(method)}</option>)}
+            </select>
+          </div>
+          <div className="fd-field">
+            <label htmlFor="expense-status-filter">Status</label>
+            <select className="fd-input" id="expense-status-filter" name="status" value={status}
+              onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
+              <option value="">All statuses</option>
+              <option value="draft">Draft</option>
+              <option value="finalized">Finalized</option>
+            </select>
+          </div>
+        </section>
+        <DetailTable title="Expenses register" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
+          toolbar={(downloadControls) => (
+            <div className="fd-register-toolbar fd-table-toolbar">
+              <Link className="fd-control fd-primary" to="/finance-and-reports/expense-form"><SalonIcon name="plus" />Add expense</Link>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="expense-search" name="expenseSearch" type="search" aria-label="Search expenses"
+                    placeholder="Search expenses..." value={query} onChange={(event) => {
+                      setQuery(event.target.value);
+                      setPage(1);
+                    }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
+            </div>
+          )}>
           <thead>
             <tr>
               <th scope="col">Date</th>

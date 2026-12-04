@@ -3,17 +3,17 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import FrontDeskHeader from "../layout/FrontDeskHeader.jsx";
 import SalonIcon from "../layout/SalonIcon.jsx";
-import { productRow, useInventoryPage } from "./inventoryApi";
+import { productRow, useInventoryData, useInventoryPage } from "./inventoryApi";
 import SettingsPagination from "../salon-settings/SettingsPagination.jsx";
-import { useInventoryData } from "./inventoryApi";
 
 
 
 
 export default function InventoryOverviewPage() {
   const [query, setQuery] = useState("");
+  const [stockStatus, setStockStatus] = useState("");
   const [requestedPage, setPage] = useState(1);
-  const result = useInventoryPage("/inventory/overview", query, requestedPage);
+  const result = useInventoryPage("/inventory/overview", query, requestedPage, stockStatus ? { stock_status: stockStatus } : {});
   const summary = useInventoryData("/inventory/overview", { per_page: 1 });
   const metrics = summary.data?.metrics;
   const pagination = result.data?.alert_page;
@@ -46,22 +46,33 @@ export default function InventoryOverviewPage() {
       </section>
 
       <section className="fd-card fd-page-panel fd-register-panel si-overview-alerts" aria-labelledby="inventory-alerts-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 className="fd-table-heading" id="inventory-alerts-title">Inventory alerts</h2>
+        </header>
         <DetailTable title="Inventory alerts" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <div className="fd-table-heading-group">
-                <h2 className="fd-table-heading" id="inventory-alerts-title">Inventory alerts</h2>
-                <Link className="fd-table-link" to="/services-and-inventory/inventory-products">View inventory</Link>
-              </div>
-              <label className="fd-control fd-search fd-page-search">
-                <SalonIcon name="search" />
-                <input id="inventory-alert-search" name="inventoryAlertSearch" type="search" maxLength={120} aria-label="Search inventory alerts"
-                  placeholder="Search inventory..." value={query} onChange={(event) => {
-                    setQuery(event.target.value);
-                    setPage(1);
-                  }} />
+            <div className="fd-register-toolbar fd-table-toolbar">
+              <label className="fd-control fd-select" htmlFor="inventory-alert-status">
+                <span>Status: {stockStatus === "low" ? "Low stock" : stockStatus === "out" ? "Out of stock" : "All alerts"}</span>
+                <SalonIcon name="down" />
+                <select id="inventory-alert-status" name="stockStatus" aria-label="Filter inventory alerts by stock status"
+                  value={stockStatus} onChange={(event) => { setStockStatus(event.target.value); setPage(1); }}>
+                  <option value="">All alerts</option>
+                  <option value="low">Low stock</option>
+                  <option value="out">Out of stock</option>
+                </select>
               </label>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="inventory-alert-search" name="inventoryAlertSearch" type="search" maxLength={120} aria-label="Search inventory alerts"
+                    placeholder="Search inventory..." value={query} onChange={(event) => {
+                      setQuery(event.target.value);
+                      setPage(1);
+                    }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
               <thead>
@@ -87,7 +98,7 @@ export default function InventoryOverviewPage() {
                     <td className="text-center"><Link className="fd-table-link d-inline-flex align-items-center gap-2" to={`/services-and-inventory/receive-stock-form?productId=${product.id}`}><SalonIcon name="box" size={16} />Receive</Link></td>
                   </tr>
                 ))}
-                {pagination && rows.length === 0 && <tr><td colSpan={5} className="text-center">No inventory alerts match your search.</td></tr>}
+                {pagination && rows.length === 0 && <tr><td colSpan={5} className="text-center">No inventory alerts match your filters.</td></tr>}
               </tbody>
         </DetailTable>
           <SettingsPagination loading={result.loading || result.refreshing || result.searching || result.filtering} pagination={pagination} onPage={setPage} label="alerts" />

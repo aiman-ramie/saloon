@@ -70,11 +70,13 @@ function AttendanceForm({ options, record, params }) {
         <SalonIcon name="back" />Back to attendance register
       </Link>
       <form className="fd-card fd-page-panel fd-form-panel" onSubmit={submit}>
-        {!record && (
-          <>
-            <h2 className="fd-section-title">Attendance details</h2>
-            <div className="row align-items-end justify-content-between gy-3">
-              <div className="fd-field col-12 col-md-3">
+        <header className="fd-card-heading fd-table-section-heading"><h2>Attendance details</h2></header>
+        <fieldset aria-label="Employee attendance">
+          {record && status === "late" && <p>Current status: Late. Choose a checkbox to change it.</p>}
+          <DetailTable title="Employee attendance" result={savedAttendance} className="table align-middle mb-0 fd-table"
+            toolbar={(downloadControls) => (
+              <div className="fd-register-toolbar fd-table-toolbar">
+                {!record && <div className="fd-field">
                 <label htmlFor="attendance-date">Business date <span className="fd-required">*</span></label>
                 <label className="fd-control fd-select fd-date ehr-attendance-date m-0 w-100" htmlFor="attendance-date">
                   <SalonIcon name="calendar" />
@@ -86,21 +88,18 @@ function AttendanceForm({ options, record, params }) {
                       setSelections({});
                     }} />
                 </label>
+                </div>}
+                <div className="fd-table-search-tools">
+                  {!record && <label className="fd-control fd-search fd-page-search">
+                    <SalonIcon name="search" />
+                    <input type="search" aria-label="Search employees" placeholder="Search employees…" value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} />
+                  </label>}
+                  <div className="fd-table-filter-exports">{downloadControls}</div>
+                </div>
               </div>
-              <div className="col-12 col-md-4 col-lg-3">
-                <label className="fd-control fd-search fd-page-search w-100 m-0">
-                  <SalonIcon name="search" />
-                  <input type="search" aria-label="Search employees" placeholder="Search employees…" value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} />
-                </label>
-              </div>
-            </div>
-          </>
-        )}
-        <fieldset className="mt-4" aria-label="Employee attendance" disabled={pending || (!record && !savedAttendance.data)}>
-          {record && status === "late" && <p>Current status: Late. Choose a checkbox to change it.</p>}
-          <DetailTable title="Employee attendance" result={savedAttendance} className="table align-middle mb-0 fd-table">
+            )}>
             <thead><tr>
               <th scope="col">Employee</th><th scope="col">Role</th>
               {rosterStatuses.map((value) => <th scope="col" className="text-center" key={value}>{label(value)}</th>)}
@@ -120,7 +119,7 @@ function AttendanceForm({ options, record, params }) {
                     ? "Yes"
                     : value === "present" && (savedByEmployee[employee.id]?.status ?? record?.status) === "late" ? "Late" : ""}>
                   <input className="form-check-input m-0" type="checkbox" aria-label={`${employee.name}: ${label(value)}`}
-                    disabled={Boolean(savedByEmployee[employee.id])}
+                    disabled={pending || (!record && !savedAttendance.data) || Boolean(savedByEmployee[employee.id])}
                     checked={(savedByEmployee[employee.id]?.status ?? selections[employee.id]) === value} onChange={(event) => {
                       const checked = event.target.checked;
                       setSelections((previous) => {

@@ -76,10 +76,17 @@ class ScreenDataController extends SalonReadController
     public function floor(Request $request): JsonResponse
     {
         $user = $this->staff($request, false);
-        $input = $this->filters($request, ['employee_id' => ['nullable', 'integer', 'min:1']]);
+        $input = $this->filters($request, [
+            'employee_id' => ['nullable', 'integer', 'min:1'],
+            'chair_id' => ['nullable', 'integer', 'min:1'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
         $upcoming = $this->appointmentRows($user)->where('appointments.status', 'confirmed')
             ->where('appointments.starts_at', '>=', now($this->timezone($user))->toDateTimeString());
-        $this->equalFilters($upcoming, ['employee_id' => 'appointments.employee_id'], $input);
+        $this->equalFilters($upcoming, ['employee_id' => 'appointments.employee_id', 'chair_id' => 'appointments.chair_id'], $input);
+        if (isset($input['date'])) {
+            $this->dates($upcoming, 'appointments.starts_at', ['from' => $input['date'], 'to' => $input['date']]);
+        }
         $this->search($upcoming, ['customers.full_name', 'customers.mobile', 'employees.name'], $input['search'] ?? null);
 
         return response()->json([
@@ -97,8 +104,19 @@ class ScreenDataController extends SalonReadController
         $user = $this->staff($request, false);
 
         return ReadCache::remember($request, function () use ($request, $user): JsonResponse {
-            $input = $this->filters($request);
+            $input = $this->filters($request, [
+                'visit_status' => ['nullable', 'in:waiting,in_service,completed,left_without_service'],
+                'last_visit' => ['nullable', 'date_format:Y-m-d'],
+            ]);
             $query = $this->search($this->customerRows($user), ['full_name', 'mobile'], $input['search'] ?? null);
+            $visits = Visit::query()->toBase()->whereColumn('customer_id', 'customers.id')
+                ->where('branch_id', $user->branch_id);
+            if (isset($input['visit_status'])) {
+                $query->whereExists((clone $visits)->selectRaw('1')->where('status', $input['visit_status']));
+            }
+            if (isset($input['last_visit'])) {
+                $query->where($visits->selectRaw('MAX(business_date)'), '=', $input['last_visit']);
+            }
 
             return response()->json([
                 'data' => $this->page($query->orderBy('full_name')->orderBy('id'), $input),
@@ -123,8 +141,9 @@ class ScreenDataController extends SalonReadController
 
         return ReadCache::remember($request, function () use ($request, $user, $id): JsonResponse {
             $customer = $this->find($this->customerRows($user), 'id', $id);
-            $input = $this->filters($request);
+            $input = $this->filters($request, ['status' => ['nullable', 'in:waiting,in_service,completed,left_without_service']]);
             $visits = $this->dates($this->visitRows($user)->where('visits.customer_id', $id), 'visits.business_date', $input);
+            $this->equalFilters($visits, ['status' => 'visits.status'], $input);
             $this->search($visits, ['visits.status', 'chairs.name'], $input['search'] ?? null);
 
             $page = $this->page($visits->orderByDesc('visits.id'), $input);
@@ -216,9 +235,19 @@ class ScreenDataController extends SalonReadController
     public function visits(Request $request): JsonResponse
     {
         $user = $this->staff($request, false);
-        $input = $this->filters($request, ['status' => ['nullable', 'in:waiting,in_service,completed,left_without_service']]);
+        $input = $this->filters($request, [
+            'status' => ['nullable', 'in:waiting,in_service,completed,left_without_service'],
+            'employee_id' => ['nullable', 'integer', 'min:1'],
+            'chair_id' => ['nullable', 'integer', 'min:1'],
+            'arrival_date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
         $query = $this->dates($this->visitRows($user), 'visits.business_date', $input);
-        $this->equalFilters($query, ['status' => 'visits.status'], $input);
+        $this->equalFilters($query, [
+            'status' => 'visits.status',
+            'employee_id' => 'tickets.employee_id',
+            'chair_id' => 'visits.chair_id',
+            'arrival_date' => 'visits.business_date',
+        ], $input);
         $this->search($query, ['customers.full_name', 'customers.mobile', 'chairs.name', 'employees.name', 'tickets.id'], $input['search'] ?? null);
         $page = $this->page($query->orderByDesc('visits.business_date')->orderBy('visits.queue_number')->orderBy('visits.id'), $input);
         $this->withTicketDetails($page->getCollection());
@@ -270,10 +299,14 @@ class ScreenDataController extends SalonReadController
 
         return ReadCache::remember($request, function () use ($request, $user): JsonResponse {
             $input = $this->filters($request, [
-                'category' => ['nullable', 'string', 'max:120'], 'active' => ['nullable', 'boolean'],
+                'category' => ['nullable', 'string', 'max:120'], 'category_pending' => ['nullable', 'boolean'],
+                'active' => ['nullable', 'boolean'],
             ]);
             $query = $this->search(Service::query()->toBase()->where('salon_id', $user->salon_id), ['name', 'category'], $input['search'] ?? null);
             $this->equalFilters($query, ['category' => 'category', 'active' => 'active'], $input);
+            if ($input['category_pending'] ?? false) {
+                $query->where(fn ($rows) => $rows->whereNull('category')->orWhere('category', ''));
+            }
             $rows = $this->page($query->orderBy('name')->orderBy('id'), $input);
             $inventory = Service::with('inventory:id,name,sku,unit')->where('salon_id', $user->salon_id)
                 ->whereKey($rows->getCollection()->pluck('id')->all())->get()->keyBy('id');
@@ -282,9 +315,7 @@ class ScreenDataController extends SalonReadController
                 'inventory' => $inventory->get($row->id)?->inventory ?? [], 'currency' => $currency,
             ]);
 
-            $categories = Service::query()->where('salon_id', $user->salon_id)
-                ->whereNotNull('category')->where('category', '<>', '')
-                ->distinct()->orderBy('category')->pluck('category');
+            $categories = Service::categoryNames($user->salon_id);
 
             return response()->json([
                 'data' => $rows->toArray() + ['categories' => $categories],
@@ -548,7 +579,9 @@ class ScreenDataController extends SalonReadController
         $user = $this->staff($request);
 
         return ReadCache::remember($request, function () use ($request, $user): JsonResponse {
-            $input = $this->filters($request);
+            $input = $this->filters($request, [
+                'status' => ['nullable', 'in:active,scheduled,expired,superseded'],
+            ]);
             $today = today($this->timezone($user))->toDateString();
             $history = Subscription::query()->toBase()->join('packages', 'packages.id', '=', 'subscriptions.package_id')
                 ->where('subscriptions.salon_id', $user->salon_id)->select('subscriptions.id', 'package_id', 'packages.name as package_name',
@@ -561,6 +594,14 @@ class ScreenDataController extends SalonReadController
                 ->where('ends_before', '>', $today)
                 ->first();
 
+            match ($input['status'] ?? null) {
+                'active' => $history->whereNull('superseded_at')->where('starts_on', '<=', $today)->where('ends_before', '>', $today),
+                'scheduled' => $history->whereNull('superseded_at')->where('starts_on', '>', $today),
+                'expired' => $history->whereNull('superseded_at')->where('starts_on', '<=', $today)->where('ends_before', '<=', $today),
+                'superseded' => $history->whereNotNull('superseded_at'),
+                default => null,
+            };
+            $this->dates($history, 'starts_on', $input);
             $this->search($history, ['packages.name'], $input['search'] ?? null);
 
             return response()->json([

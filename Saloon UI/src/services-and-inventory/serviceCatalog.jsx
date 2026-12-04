@@ -19,7 +19,7 @@ export default function ServiceCatalogPage() {
   const [requestedPage, setPage] = useState(1);
 
   const result = useInventoryPage("/services", query, requestedPage, {
-    ...(categoryFilter && { category: categoryFilter }),
+    ...(categoryFilter === "__pending__" ? { category_pending: 1 } : categoryFilter ? { category: categoryFilter } : {}),
     ...(statusFilter !== "All" && { active: statusFilter === "Active" ? 1 : 0 }),
   });
   const rows = result.data?.data ?? [];
@@ -53,18 +53,20 @@ export default function ServiceCatalogPage() {
       </FrontDeskHeader>
 
       <section className="fd-card fd-page-panel fd-register-panel" aria-labelledby="service-catalog-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 className="fd-table-heading" id="service-catalog-title">Service catalog</h2>
+        </header>
         <DetailTable title="Service catalog" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <h2 className="fd-table-heading" id="service-catalog-title">Service catalog</h2>
+            <div className="fd-register-toolbar fd-table-toolbar">
             <label className="fd-control fd-select" htmlFor="service-category-filter">
-              <span>Category: {categoryFilter || "All"}</span>
+              <span>Category: {categoryFilter === "__pending__" ? "Pending category" : categoryFilter || "All"}</span>
               <SalonIcon name="down" />
               <select id="service-category-filter" name="categoryFilter" value={categoryFilter}
                 onChange={(event) => { setCategoryFilter(event.target.value); setPage(1); }}>
                 <option value="">All</option>
-                {(result.data?.categories ?? (categoryFilter ? [categoryFilter] : [])).map((category) => (
+                <option value="__pending__">Pending category</option>
+                {(result.data?.categories ?? (categoryFilter && categoryFilter !== "__pending__" ? [categoryFilter] : [])).map((category) => (
                   <option key={category} value={category}>{category}</option>
                 ))}
               </select>
@@ -79,11 +81,14 @@ export default function ServiceCatalogPage() {
                 <option value="Inactive">Inactive</option>
               </select>
             </label>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="service-search" name="serviceSearch" type="search" maxLength={120} aria-label="Search services"
-                placeholder="Search services..." value={query} onChange={(event) => updateSearch(event.target.value)} />
-            </label>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="service-search" name="serviceSearch" type="search" maxLength={120} aria-label="Search services"
+                    placeholder="Search services..." value={query} onChange={(event) => updateSearch(event.target.value)} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>
@@ -103,7 +108,7 @@ export default function ServiceCatalogPage() {
                 <tr key={service.id}>
                   <td>{offset + index + 1}</td>
                   <td>{service.name}</td>
-                  <td>{service.category || "—"}</td>
+                  <td>{service.category || "Pending category"}</td>
                   <td>{formatPrice(service.base_price, service.currency)}</td>
                   <td>
                     <span className={`fd-badge ${service.active ? "fd-green" : "fd-neutral"}`}>

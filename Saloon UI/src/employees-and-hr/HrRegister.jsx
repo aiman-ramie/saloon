@@ -26,7 +26,7 @@ const screens = {
     ],
   },
   shifts: {
-    title: "Shifts & Work Schedule", add: "Assign shift", form: "shift",
+    title: "Shifts & Work Schedule", dates: true, add: "Assign shift", form: "shift",
     columns: ["Employee", "Date", "Starts", "Ends", "Status"],
     fields: (row) => [row.employee_name, row.business_date, row.start_time?.slice(0, 5) ?? "—", row.end_time?.slice(0, 5) ?? "—", row.is_day_off ? "Day off" : "Scheduled"],
     actions: (row) => [
@@ -92,6 +92,8 @@ export default function HrRegister({ screen }) {
     ...(employeeId && { employee_id: employeeId }), ...filters,
   });
   const directory = screen === "employees";
+  const attendance = screen === "attendance";
+  const addPath = form(config.form, employeeId ? `employeeId=${employeeId}` : "");
   const pagination = directory ? result.data?.employees : result.data;
   const { save, pending } = useHrSave();
 
@@ -115,16 +117,22 @@ export default function HrRegister({ screen }) {
 
   return (
     <div className="fd-dashboard fd-workflow-page ehr-page">
-      <FrontDeskHeader title={config.title} />
+      <FrontDeskHeader title={config.title} quickPagesAction={attendance && (
+        <Link className="fd-control fd-primary" to={addPath}>
+          <SalonIcon name="calendarCheck" />Mark attendance
+        </Link>
+      )} />
       {directory && <EmployeeMetrics data={result.data} />}
       <section className="fd-card fd-page-panel fd-register-panel ehr-register-panel" aria-label={config.title}>
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>{config.title}</h2>
+        </header>
         <DetailTable title={config.title} result={result} className="table align-middle mb-0 fd-table fd-workflow-table ehr-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <Link className="fd-control fd-primary" to={form(config.form, employeeId ? `employeeId=${employeeId}` : "")}>
+            <div className="fd-register-toolbar fd-table-toolbar">
+            {!attendance && <Link className="fd-control fd-primary" to={addPath}>
               <SalonIcon name="plus" />{config.add}
-            </Link>
+            </Link>}
             {directory && <>
               <label className="fd-control fd-select" htmlFor="employee-role-filter">
                 <span aria-hidden="true">Role: {filters.role ? label(filters.role) : "All"}</span>
@@ -169,6 +177,13 @@ export default function HrRegister({ screen }) {
                 </div>
               );
             })}
+            {screen === "shifts" && (
+              <select className="fd-control fd-detail-filter" aria-label="All shift statuses" value={filters.is_day_off ?? ""} onChange={(event) => filter("is_day_off", event.target.value)}>
+                  <option value="">All shift statuses</option>
+                  <option value="0">Scheduled</option>
+                  <option value="1">Day off</option>
+                </select>
+            )}
             {config.statuses && (
               <label className="fd-control fd-select" htmlFor="hr-status-filter">
                 <span aria-hidden="true">Status: {filters.status ? label(filters.status) : "All"}</span>
@@ -180,10 +195,13 @@ export default function HrRegister({ screen }) {
                 </select>
               </label>
             )}
-            <label className="fd-control fd-search fd-page-search"><SalonIcon name="search" />
-              <input type="search" aria-label="Search employees" placeholder="Search employees…" maxLength={120}
-                value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search"><SalonIcon name="search" />
+                  <input type="search" aria-label="Search employees" placeholder="Search employees…" maxLength={120}
+                    value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead><tr>{[...config.columns, "Actions"].map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>

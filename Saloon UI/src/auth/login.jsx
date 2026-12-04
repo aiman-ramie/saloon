@@ -43,8 +43,8 @@ export default function LoginPage() {
           <form onSubmit={signIn}>
             {feedback && <div role="alert" className="alert alert-danger">{feedback}</div>}
             <div className="login-field">
-              <label className="form-label login-field-label" htmlFor="username"><SalonIcon name="users" size={17} />Username</label>
-              <input className="form-control login-input" id="username" name="username" type="text" placeholder="Enter your username"
+              <label className="form-label login-field-label" htmlFor="username"><SalonIcon name="users" size={17} />Username or email</label>
+              <input className="form-control login-input" id="username" name="username" type="text" placeholder="Enter your username or email"
                 autoComplete="username" required />
             </div>
             <div className="login-field login-password-field">

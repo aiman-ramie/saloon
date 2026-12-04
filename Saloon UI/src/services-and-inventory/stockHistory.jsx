@@ -38,12 +38,13 @@ export default function StockHistoryPage() {
       </FrontDeskHeader>
 
       <section className="fd-card fd-page-panel fd-register-panel" aria-labelledby="stock-history-title">
+        <header className="fd-card-heading">
+          <h2 id="stock-history-title">Inventory movement history</h2>
+        </header>
         <DetailTable title="Inventory movement history" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar si-history-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <h2 className="fd-table-heading" id="stock-history-title">Inventory movement history</h2>
-            <label className="fd-control fd-select" htmlFor="history-date-filter">
+            <div className="fd-register-toolbar si-history-toolbar fd-table-toolbar">
+            <label className="fd-control fd-select" htmlFor="stock-date-filter">
               <span>Date: {dateFilter}</span><SalonIcon name="down" />
               <input className="fd-input" id="stock-date-filter" type="date" aria-label="Filter by date" value={dateFilter}
                 onChange={(event) => { setDateFilter(event.target.value); setPage(1); }} />
@@ -68,12 +69,15 @@ export default function StockHistoryPage() {
                 {products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
               </select>
             </label>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="history-search" name="historySearch" type="search" maxLength={120} aria-label="Search stock history"
-                placeholder="Search inventory..." value={query}
-                onChange={(event) => resetPage(setQuery, event.target.value)} />
-            </label>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="history-search" name="historySearch" type="search" maxLength={120} aria-label="Search stock history"
+                    placeholder="Search inventory..." value={query}
+                    onChange={(event) => resetPage(setQuery, event.target.value)} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

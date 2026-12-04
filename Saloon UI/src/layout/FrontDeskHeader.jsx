@@ -66,7 +66,7 @@ const pageShortcutGroups = [
   },
 ];
 
-export default function FrontDeskHeader({ title, variant = "salon", leadingShortcut, exportReady = false, exportBrand, children }) {
+export default function FrontDeskHeader({ title, variant = "salon", leadingShortcut, quickPagesAction, exportReady = false, exportBrand, children }) {
   const { menuOpen, sidebarCollapsed, toggleSidebar } = useOutletContext();
   const { pathname } = useLocation();
   const { logout, pending, error } = useLogout();
@@ -152,6 +152,7 @@ export default function FrontDeskHeader({ title, variant = "salon", leadingShort
               </Link>
             ))}
           </div>
+          {quickPagesAction && <div className="fd-quick-pages-action">{quickPagesAction}</div>}
         </nav>
       </header>
   );

@@ -47,6 +47,7 @@ it('reuses the service catalog for an hour and refreshes it immediately after an
     $owner = User::where('email', 'salon-owner-1@salonos.test')->firstOrFail();
     $this->actingAs($owner, 'web');
     $fields = ['name' => 'Cached Service', 'category' => 'Hair', 'base_price' => '500'];
+    $this->postJson('/api/v1/services/categories', ['name' => 'Hair'])->assertCreated();
     $id = $this->postJson('/api/v1/services', $fields)->assertCreated()->json('data.id');
     $catalog = '/api/v1/services?per_page=100';
     $headers = ['Accept' => 'application/json'];

@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
@@ -24,7 +25,8 @@ function positionCustomerActions(event) {
 export default function CustomerDirectoryPage() {
   const [query, setQuery] = useState("");
   const [requestedPage, setPage] = useState(1);
-  const result = useFrontDeskData("/customers", { page: requestedPage, per_page: TABLE_PAGE_SIZE, search: query.trim() });
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = useFrontDeskData("/customers", { page: requestedPage, per_page: TABLE_PAGE_SIZE, search: query.trim(), ...filters });
   const rows = result.data?.data ?? [];
   const offset = (result.data?.from ?? 1) - 1;
 
@@ -32,17 +34,34 @@ export default function CustomerDirectoryPage() {
     <div className="fd-dashboard fd-workflow-page fd-customer-directory">
       <FrontDeskHeader title="Customer Directory" />
       <section className="fd-card fd-page-panel fd-register-panel" aria-labelledby="customer-list-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 className="fd-table-heading" id="customer-list-title">Customers</h2>
+        </header>
         <DetailTable title="Customer directory" result={result} wrapClassName="table-responsive fd-customer-table-wrap" className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <div className="fd-register-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2 className="fd-table-heading" id="customer-list-title">Customers</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="customer-search" name="customerSearch" type="search" aria-label="Search customers"
-                placeholder="Search name or mobile..." value={query}
-                onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+            <div className="fd-register-toolbar fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <select className="fd-control fd-detail-filter" aria-label="All visit statuses" value={filters.visit_status ?? ""} onChange={(event) => changeFilter("visit_status", event.target.value)}>
+                  <option value="">All visit statuses</option>
+                  <option value="waiting">Waiting</option>
+                  <option value="in_service">In service</option>
+                  <option value="completed">Completed</option>
+                  <option value="left_without_service">Left without service</option>
+                </select>
+                <label className="fd-control fd-detail-filter">
+                  <span>Last visit</span>
+                  <input type="date" value={filters.last_visit ?? ""} onChange={(event) => changeFilter("last_visit", event.target.value)} />
+                </label>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="customer-search" name="customerSearch" type="search" aria-label="Search customers"
+                    placeholder="Search name or mobile..." value={query}
+                    onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

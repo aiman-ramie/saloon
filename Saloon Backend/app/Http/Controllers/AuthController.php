@@ -19,10 +19,13 @@ class AuthController extends Controller
                 ? strtolower(trim($request->input('username')))
                 : $request->input('username'),
         ]);
-        $credentials = $request->validate([
-            'username' => ['required', 'string', 'max:80'],
+        $input = $request->validate([
+            'username' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
+        $identifier = $input['username'];
+        $field = str_contains($identifier, '@') ? 'email' : 'username';
+        $credentials = [$field => $identifier, 'password' => $input['password']];
 
         if (! Auth::guard('web')->attemptWhen($credentials, fn ($user) => $user->role !== 'disabled')) {
             throw ValidationException::withMessages([

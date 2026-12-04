@@ -55,12 +55,13 @@ export default function AppointmentsPage() {
     <div className="fd-dashboard appointment-page">
       <FrontDeskHeader title="Bookings & Appointments" />
       <section className="fd-card appointment-register" aria-labelledby="appointment-register-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 className="fd-table-heading" id="appointment-register-title">Appointment register</h2>
+        </header>
         <DetailTable title="Appointment register" result={result}
           wrapClassName="table-responsive appointment-table-wrap" className="table align-middle mb-0 fd-table appointment-table"
           toolbar={(downloadControls) => (
-            <div className="fd-toolbar">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-              <h2 className="fd-table-heading" id="appointment-register-title">Appointment register</h2>
+            <div className="fd-toolbar fd-table-toolbar">
               <label className="fd-control fd-select fd-date">
                 <SalonIcon name="calendar" />
                 <span>Date: {date || "All"}</span>
@@ -94,13 +95,16 @@ export default function AppointmentsPage() {
                   <option value="left_without_service">Left without service</option>
                 </select>
               </label>
-              <label className="fd-control fd-search">
-                <SalonIcon name="search" />
-                <input id="appointment-register-search" name="appointmentSearch" type="search" aria-label="Search appointments"
-                  placeholder="Search appointments..." value={search}
-                  onChange={(event) => updateSearch(event.target.value)} />
-              </label>
               {staffOptions.error && <SettingsLoad compact result={staffOptions} />}
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search">
+                  <SalonIcon name="search" />
+                  <input id="appointment-register-search" name="appointmentSearch" type="search" aria-label="Search appointments"
+                    placeholder="Search appointments..." value={search}
+                    onChange={(event) => updateSearch(event.target.value)} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </div>
           )}>
           <thead>

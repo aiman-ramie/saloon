@@ -88,12 +88,14 @@ export default function DashboardPage() {
 
       <div className="fd-board">
         <section className="fd-card fd-appointments" id="today-appointments" aria-labelledby="fd-appointments-title">
+          <header className="fd-card-heading fd-table-section-heading">
+            <div className="fd-table-heading-group">
+              <h2 className="fd-table-heading" id="fd-appointments-title">{date ? "Appointments" : "Today’s appointments"}</h2>
+            </div>
+          </header>
           <DetailTable title="Appointments" result={result} wrapClassName="fd-table-wrap table-responsive" className="table align-middle mb-0 fd-table"
             toolbar={(downloadControls) => (
-              <div className="fd-toolbar fd-dashboard-table-toolbar">
-                <div className="fd-table-heading-group">
-                  <h2 className="fd-table-heading" id="fd-appointments-title">{date ? "Appointments" : "Today’s appointments"}</h2>
-                </div>
+              <div className="fd-toolbar fd-dashboard-table-toolbar fd-table-toolbar">
                 <div className="fd-dashboard-table-filters">
                   <label className="fd-control fd-select">
                     <span>Staff: {staffName}</span>
@@ -122,13 +124,15 @@ export default function DashboardPage() {
                     View appointments <SalonIcon name="arrow" size={27} />
                   </Link>
                 </div>
-                <label className="fd-control fd-search" htmlFor="dashboard-appointment-search">
-                  <SalonIcon name="search" />
-                  <input id="dashboard-appointment-search" name="appointmentSearch" type="search" maxLength={120} aria-label="Search appointments"
-                    placeholder="Search appointments..." value={search}
-                    onChange={(event) => updateSearch(event.target.value)} />
-                </label>
-                <div className="fd-table-filter-exports">{downloadControls}</div>
+                <div className="fd-table-search-tools">
+                  <label className="fd-control fd-search" htmlFor="dashboard-appointment-search">
+                    <SalonIcon name="search" />
+                    <input id="dashboard-appointment-search" name="appointmentSearch" type="search" maxLength={120} aria-label="Search appointments"
+                      placeholder="Search appointments..." value={search}
+                      onChange={(event) => updateSearch(event.target.value)} />
+                  </label>
+                  <div className="fd-table-filter-exports">{downloadControls}</div>
+                </div>
               </div>
             )}>
             <thead>

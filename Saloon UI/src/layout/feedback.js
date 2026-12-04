@@ -33,7 +33,7 @@ export async function confirmAction({ title, message, confirmLabel = "Confirm" }
 }
 
 export function showToast(message, type = "success") {
-  return toast.fire({ icon: type, titleText: message, timer: type === "error" ? 7000 : 4500 });
+  return toast.fire({ target: document.querySelector("dialog[open]") ?? document.body, icon: type, titleText: message, timer: type === "error" ? 7000 : 4500 });
 }
 
 export async function askStockQuantity(productName) {

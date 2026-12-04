@@ -30,7 +30,10 @@ class SuperAdminController extends Controller
         abort_unless($request->user()->role === 'super_admin', 403);
 
         return ReadCache::remember($request, function () use ($request): JsonResponse {
-            $input = $request->validate($this->listRules());
+            $input = $request->validate($this->listRules() + [
+                'package_id' => ['nullable', 'integer', 'min:1'],
+                'expires_within' => ['nullable', 'in:7,14,30'],
+            ]);
             $query = $this->salonRows();
             $metrics = (clone $query)->select('subscription_status')->selectRaw('COUNT(*) AS total')
                 ->groupBy('subscription_status')->pluck('total', 'subscription_status');
@@ -38,8 +41,14 @@ class SuperAdminController extends Controller
             foreach (self::STATUSES as $status) {
                 $counts[$status] = (int) ($metrics[$status] ?? 0);
             }
-            $upcoming = $this->searchSalons($query->where('subscription_status', 'expiring_soon'), $input['search'] ?? null)
-                ->orderBy('ends_before')->orderBy('salon_id')->paginate($input['per_page'] ?? 10)->withQueryString();
+            $upcoming = $this->searchSalons($query->where('subscription_status', 'expiring_soon'), $input['search'] ?? null);
+            if (isset($input['package_id'])) {
+                $upcoming->where('package_id', $input['package_id']);
+            }
+            if (isset($input['expires_within'])) {
+                $upcoming->where('ends_before', '<=', today()->addDays((int) $input['expires_within'])->toDateString());
+            }
+            $upcoming = $upcoming->orderBy('ends_before')->orderBy('salon_id')->paginate($input['per_page'] ?? 10)->withQueryString();
 
             return response()->json(['data' => [
                 'registered_salons' => array_sum($counts),

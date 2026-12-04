@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
@@ -16,10 +17,14 @@ export default function ExpenseDetailPage() {
   const money = (amount, decimals) => formatMoney(amount, expense?.currency, decimals);
   const [query, setQuery] = useState("");
   const [requestedPage, setPage] = useState(1);
+  const [filters, changeFilter] = useTableFilters(setPage);
   const corrections = expense?.corrections ?? [];
-  const filteredCorrections = corrections.filter((item) =>
-    `${item.old_amount} ${item.new_amount} ${item.reason} ${item.actor} ${item.created_at}`
-      .toLowerCase().includes(query.trim().toLowerCase()));
+  const filteredCorrections = corrections.filter((item) => {
+    const date = item.created_at?.slice(0, 10) ?? "";
+    if ((filters.from && date < filters.from) || (filters.to && date > filters.to)) return false;
+    return `${item.old_amount} ${item.new_amount} ${item.reason} ${item.actor} ${item.created_at}`
+      .toLowerCase().includes(query.trim().toLowerCase());
+  });
   const pageCount = Math.max(1, Math.ceil(filteredCorrections.length / TABLE_PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
   const offset = (page - 1) * TABLE_PAGE_SIZE;
@@ -56,19 +61,33 @@ export default function ExpenseDetailPage() {
           </section>
 
           <section className="fd-card fd-page-panel fd-register-panel finance-correction-history" aria-labelledby="correction-history-title">
+            <header className="fd-card-heading fd-table-section-heading">
+              <h2 id="correction-history-title">Correction history</h2>
+            </header>
             <DetailTable title="Correction history" className="table align-middle mb-0 fd-table fd-workflow-table"
               toolbar={(downloadControls) => (
-                <header className="fd-card-heading finance-summary-heading">
-                  <div className="fd-table-filter-exports">{downloadControls}</div>
-                <h2 id="correction-history-title">Correction history</h2>
-                <label className="fd-control fd-search fd-page-search">
-                  <SalonIcon name="search" />
-                  <input id="correction-history-search" name="correctionSearch" type="search" aria-label="Search correction history"
-                    placeholder="Search..." value={query} onChange={(event) => {
-                      setQuery(event.target.value);
-                      setPage(1);
-                    }} />
+                <header className="fd-card-heading finance-summary-heading fd-table-toolbar">
+                  <div className="fd-detail-filters">
+                <label className="fd-control fd-detail-filter">
+                  <span>From</span>
+                  <input type="date" value={filters.from ?? ""} onChange={(event) => changeFilter("from", event.target.value)} />
                 </label>
+                <label className="fd-control fd-detail-filter">
+                  <span>To</span>
+                  <input type="date" value={filters.to ?? ""} onChange={(event) => changeFilter("to", event.target.value)} />
+                </label>
+              </div>
+              <div className="fd-table-search-tools">
+                    <label className="fd-control fd-search fd-page-search">
+                      <SalonIcon name="search" />
+                      <input id="correction-history-search" name="correctionSearch" type="search" aria-label="Search correction history"
+                        placeholder="Search..." value={query} onChange={(event) => {
+                          setQuery(event.target.value);
+                          setPage(1);
+                        }} />
+                    </label>
+                    <div className="fd-table-filter-exports">{downloadControls}</div>
+                  </div>
                 </header>
               )}>
                 <thead>

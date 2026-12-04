@@ -1,3 +1,4 @@
+import { useTableFilters } from "../layout/useTableFilters";
 import { TABLE_PAGE_SIZE } from "../layout/tablePagination";
 import DetailTable from "../layout/DetailTable.jsx";
 import React, { useState } from "react";
@@ -11,7 +12,9 @@ import { listQuery, salonRow, usePlatformData } from "./platformApi";
 export default function PlatformDashboardPage() {
   const [query, setQuery] = useState("");
   const [requestedPage, setPage] = useState(1);
-  const result = usePlatformData("/dashboard", listQuery(query, requestedPage, TABLE_PAGE_SIZE));
+  const [filters, changeFilter] = useTableFilters(setPage);
+  const result = usePlatformData("/dashboard", listQuery(query, requestedPage, TABLE_PAGE_SIZE, filters));
+  const filterOptions = usePlatformData("/salons/create");
   const metrics = result.data;
   const pagination = metrics?.upcoming_expirations;
   const rows = pagination?.data.map(salonRow) ?? [];
@@ -37,16 +40,31 @@ export default function PlatformDashboardPage() {
       </section>
 
       <section className="fd-card fd-page-panel sa-expiry-panel" aria-label="Upcoming expirations">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2>Upcoming expirations</h2>
+        </header>
         <DetailTable title="Upcoming expirations" result={result} className="table align-middle mb-0 fd-table fd-workflow-table sa-expiry-table"
           toolbar={(downloadControls) => (
-            <header className="sa-panel-heading">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2>Upcoming expirations</h2>
-            <label className="fd-control fd-search fd-page-search">
-              <SalonIcon name="search" />
-              <input id="upcoming-salon-search" name="upcomingSalonSearch" type="search" maxLength={120} aria-label="Search expiring salons"
-                placeholder="Search salons..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-            </label>
+            <header className="sa-panel-heading fd-table-toolbar">
+              <div className="fd-detail-filters">
+                <select className="fd-control fd-detail-filter" aria-label="Next 30 days" value={filters.expires_within ?? ""} onChange={(event) => changeFilter("expires_within", event.target.value)}>
+                  <option value="">Next 30 days</option>
+                  <option value="7">Next 7 days</option>
+                  <option value="14">Next 14 days</option>
+                </select>
+                <select className="fd-control fd-detail-filter" aria-label="All packages" value={filters.package_id ?? ""} onChange={(event) => changeFilter("package_id", event.target.value)}>
+                  <option value="">All packages</option>
+                  {(filterOptions.data?.packages ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="upcoming-salon-search" name="upcomingSalonSearch" type="search" maxLength={120} aria-label="Search expiring salons"
+                    placeholder="Search salons..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </header>
           )}>
           <thead>

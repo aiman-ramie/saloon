@@ -50,11 +50,12 @@ export default function HolidaysClosuresPage() {
         <Link className="fd-control fd-primary" to="/salon-settings/holiday-form"><SalonIcon name="plus" />Add holiday / closure</Link>
       </div>
       <section className="fd-card fd-page-panel fd-register-panel settings-holidays-list" aria-labelledby="holidays-list-title">
+        <header className="fd-card-heading fd-table-section-heading">
+          <h2 id="holidays-list-title">Holidays & Closures</h2>
+        </header>
         <DetailTable title="Holidays and closures" result={result} className="table align-middle mb-0 fd-table fd-workflow-table"
           toolbar={(downloadControls) => (
-            <header className="settings-list-heading">
-              <div className="fd-table-filter-exports">{downloadControls}</div>
-            <h2 id="holidays-list-title">Holidays & Closures</h2>
+            <header className="settings-list-heading fd-table-toolbar">
             <div className="settings-list-filters">
               <select className="fd-input" id="holiday-status-filter" name="statusFilter" aria-label="Filter by status" value={statusFilter}
                 onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}>
@@ -62,12 +63,15 @@ export default function HolidaysClosuresPage() {
                 <option>Closed</option>
                 <option>Partially Closed</option>
               </select>
-              <label className="fd-control fd-search fd-page-search">
-                <SalonIcon name="search" />
-                <input id="holiday-search" name="holidaySearch" type="search" maxLength={120} aria-label="Search holidays and closures"
-                  placeholder="Search by name..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-              </label>
             </div>
+              <div className="fd-table-search-tools">
+                <label className="fd-control fd-search fd-page-search">
+                  <SalonIcon name="search" />
+                  <input id="holiday-search" name="holidaySearch" type="search" maxLength={120} aria-label="Search holidays and closures"
+                    placeholder="Search by name..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                </label>
+                <div className="fd-table-filter-exports">{downloadControls}</div>
+              </div>
             </header>
           )}>
           <thead>

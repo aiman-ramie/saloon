@@ -5,6 +5,14 @@ import type { ApiRecord, EmptyInput, NumericInput, Page, Query } from "../apiCli
 
 interface ProductInput { name: string; unit: string; minimum_stock_level: NumericInput; sale_price: NumericInput; opening_stock?: NumericInput; opening_purchase_cost?: NumericInput }
 interface ServiceInput { name: string; category: string; base_price: NumericInput }
+interface ServiceCategory { id: number; name: string; service_count: number }
+interface ServiceFormOptions {
+  service: (Omit<ServiceInput, "category"> & { id: number; category: string | null }) | null;
+  categories: string[];
+  inventory_options: ApiRecord[];
+  currency: string;
+  today: string;
+}
 interface Product extends ProductInput { id: number; on_hand_quantity?: NumericInput; weighted_avg_unit_cost?: NumericInput }
 interface StockMovement {
   id: number; product_id: number; product_name: string; sku?: string;
@@ -20,12 +28,15 @@ interface Reads {
   "/stock-corrections": Page<StockMovement>;
   "/inventory/overview": { metrics: ApiRecord; alert_page: Page<Product> };
   "/services": Page<ApiRecord>;
-  "/services/create": ApiRecord;
-  [path: `/services/${number}`]: ApiRecord;
+  "/services/create": ServiceFormOptions;
+  "/services/categories": ServiceCategory[];
+  [path: `/services/${number}`]: ServiceFormOptions;
 }
 
 interface Writes {
   "/services": ServiceInput;
+  "/services/categories": { name: string };
+  [path: `/services/categories/${number}`]: { name: string } | null;
   [path: `/services/${number}`]: ServiceInput;
   [path: `/services/${number}/activate`]: EmptyInput;
   [path: `/services/${number}/deactivate`]: EmptyInput;

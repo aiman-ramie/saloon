@@ -120,6 +120,10 @@ Route::prefix('v1')->middleware(['web', 'auth:web'])->controller(EmployeesHrCont
 // Catalog forms and audited branch stock writes.
 Route::prefix('v1')->middleware(['web', 'auth:web'])->controller(ServicesInventoryController::class)->group(function (): void {
     Route::get('/services/create', 'serviceForm');
+    Route::get('/services/categories', 'categories');
+    Route::post('/services/categories', 'saveCategory');
+    Route::patch('/services/categories/{category}', 'saveCategory')->whereNumber('category');
+    Route::delete('/services/categories/{category}', 'deleteCategory')->whereNumber('category');
     Route::get('/services/{service}', 'serviceForm')->whereNumber('service');
     Route::post('/services', 'saveService');
     Route::patch('/services/{service}', 'saveService')->whereNumber('service');

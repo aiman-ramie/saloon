@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Salon;
 use App\Models\Service;
+use App\Models\ServiceCategory;
 use App\Models\StockBalance;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -33,6 +34,7 @@ class ServicesInventoryController extends Controller
         return response()->json([
             'data' => [
                 'service' => $record?->load('inventory'),
+                'categories' => Service::categoryNames($user->salon_id),
                 'inventory_options' => Product::query()
                     ->leftJoin('stock_balances', fn ($join) => $join->on('stock_balances.product_id', '=', 'products.id')
                         ->where('stock_balances.branch_id', $user->branch_id))
@@ -44,6 +46,58 @@ class ServicesInventoryController extends Controller
                 'today' => today($salon->timezone ?? config('app.timezone'))->toDateString(),
             ],
         ]);
+    }
+
+    public function categories(Request $request): JsonResponse
+    {
+        $user = $this->admin($request);
+        $counts = Service::query()->selectRaw('COUNT(*)')
+            ->whereColumn('services.salon_id', 'service_categories.salon_id')
+            ->whereColumn('services.category', 'service_categories.name');
+        $categories = ServiceCategory::where('salon_id', $user->salon_id)
+            ->select(['id', 'name'])->selectSub($counts, 'service_count')->orderBy('name')->get();
+
+        return response()->json(['data' => $categories]);
+    }
+
+    public function saveCategory(Request $request, ?int $category = null): JsonResponse
+    {
+        $user = $this->admin($request);
+        $name = $request->validate(['name' => ['required', 'string', 'max:120']])['name'];
+        $key = Str::lower($name);
+        if ($key === 'pending category') {
+            throw ValidationException::withMessages(['name' => 'Pending category is reserved for uncategorized services.']);
+        }
+
+        $record = ServiceCategory::resolveConnection()->transaction(function () use ($user, $category, $name, $key): ServiceCategory {
+            Salon::whereKey($user->salon_id)->lockForUpdate()->firstOrFail();
+            $scope = ServiceCategory::where('salon_id', $user->salon_id);
+            $record = $category === null ? new ServiceCategory : (clone $scope)->findOrFail($category);
+            if ($scope->where('name_key', $key)->whereKeyNot($record->id ?? 0)->exists()) {
+                throw ValidationException::withMessages(['name' => 'This category name already exists.']);
+            }
+            if ($record->exists) {
+                Service::where('salon_id', $user->salon_id)->where('category', $record->name)->update(['category' => $name]);
+            }
+            $record->fill(['salon_id' => $user->salon_id, 'name' => $name, 'name_key' => $key])->save();
+
+            return $record;
+        });
+
+        return response()->json(['data' => $record->only(['id', 'name'])], $category === null ? 201 : 200);
+    }
+
+    public function deleteCategory(Request $request, int $category): JsonResponse
+    {
+        $user = $this->admin($request);
+        ServiceCategory::resolveConnection()->transaction(function () use ($user, $category): void {
+            Salon::whereKey($user->salon_id)->lockForUpdate()->firstOrFail();
+            $record = ServiceCategory::where('salon_id', $user->salon_id)->findOrFail($category);
+            Service::where('salon_id', $user->salon_id)->where('category', $record->name)->update(['category' => null]);
+            $record->delete();
+        });
+
+        return response()->json(['data' => null]);
     }
 
     public function activateService(Request $request, int $service): JsonResponse
@@ -86,6 +140,15 @@ class ServicesInventoryController extends Controller
         ]);
 
         $record = Service::resolveConnection()->transaction(function () use ($user, $service, $input): Service {
+            Salon::whereKey($user->salon_id)->lockForUpdate()->firstOrFail();
+            if (isset($input['category'])) {
+                $category = ServiceCategory::where('salon_id', $user->salon_id)
+                    ->where('name_key', Str::lower($input['category']))->first();
+                if ($category === null) {
+                    throw ValidationException::withMessages(['category' => 'Select an existing service category.']);
+                }
+                $input['category'] = $category->name;
+            }
             $record = $service === null ? new Service : Service::where('salon_id', $user->salon_id)
                 ->lockForUpdate()
                 ->findOrFail($service);

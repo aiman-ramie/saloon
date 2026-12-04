@@ -27,7 +27,8 @@ export default function DetailTable({ title, result, brand, className, wrapClass
 
   const exports = (
     <div className="fd-table-download-controls">
-      <DetailExports title={title} brand={brand} table={table} disabled={Boolean(loading || updating || result?.searching || error)} />
+      <DetailExports title={title} brand={brand} table={table}
+        disabled={Boolean(loading || updating || result?.searching || error)} />
       {updating && <span className="fd-table-filter-progress" role="status">
         <span className="salon-page-loader" aria-hidden="true" />Updating results…
       </span>}

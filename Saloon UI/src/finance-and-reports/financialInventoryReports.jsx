@@ -46,6 +46,23 @@ export default function FinancialInventoryReportsPage() {
     setPage(1);
   }
 
+  function renderTableToolbar(downloadControls) {
+    return (
+      <div className="fd-register-toolbar fd-table-toolbar">
+        <div className="fd-table-search-tools">
+          <label className="fd-control fd-search fd-page-search">
+            <SalonIcon name="search" />
+            <input id="financial-inventory-search" name="reportSearch" type="search" maxLength={120}
+              aria-label={reportType === "inventory" ? "Search inventory products" : "Search financial report"}
+              placeholder={reportType === "inventory" ? "Search inventory" : "Search date or amount"}
+              value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+          </label>
+          <div className="fd-table-filter-exports">{downloadControls}</div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fd-dashboard fd-workflow-page finance-page">
       <FrontDeskHeader title="Financial & Inventory Reports">
@@ -65,34 +82,6 @@ export default function FinancialInventoryReportsPage() {
         </button>
       </div>
 
-      <form className="fd-card fd-page-panel finance-report-period" onSubmit={applyDateRange}>
-        <div className="fd-field">
-          <label htmlFor="report-period">Period</label>
-          <select className="fd-input" id="report-period" name="period" value={period}
-            onChange={(event) => {
-              if (event.target.value === "Custom") {
-                setStartDate(range.from ?? currentMonth.from ?? "");
-                setEndDate(range.to ?? currentMonth.to ?? "");
-              }
-              setPeriod(event.target.value);
-            }}>
-            <option>This Month</option>
-            <option>Last Month</option>
-            <option>Custom</option>
-          </select>
-        </div>
-        <div className="fd-field">
-          <label htmlFor="report-start-date">From</label>
-          <input className="fd-input" id="report-start-date" name="startDate" type="date" value={draftRange.from ?? ""} max={endDate || today} required={period === "Custom"} readOnly={period !== "Custom"}
-            onChange={(event) => setStartDate(event.target.value)} />
-        </div>
-        <div className="fd-field">
-          <label htmlFor="report-end-date">To</label>
-          <input className="fd-input" id="report-end-date" name="endDate" type="date" value={draftRange.to ?? ""} min={startDate || undefined} max={today} required={period === "Custom"} readOnly={period !== "Custom"}
-            onChange={(event) => setEndDate(event.target.value)} />
-        </div>
-        <button className="fd-control fd-primary" type="submit" disabled={!today}>Apply</button>
-      </form>
 
       {reportType === "inventory" ? (
         <>
@@ -115,18 +104,39 @@ export default function FinancialInventoryReportsPage() {
       )}
 
       <section className="fd-card fd-page-panel fd-register-panel finance-report-table" aria-label={reportType === "inventory" ? "Inventory valuation" : "Daily financial report"}>
-        <header className="fd-card-heading finance-summary-heading">
+        <header className="fd-card-heading fd-table-section-heading">
           <h2>{reportType === "inventory" ? "Inventory valuation" : "Daily financial summary"}</h2>
-          <label className="fd-control fd-search fd-page-search">
-            <SalonIcon name="search" />
-            <input id="financial-inventory-search" name="reportSearch" type="search" maxLength={120}
-              aria-label={reportType === "inventory" ? "Search inventory products" : "Search financial report"}
-              placeholder={reportType === "inventory" ? "Search inventory" : "Search date or amount"}
-              value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-          </label>
         </header>
+        <form className="finance-report-period fd-table-filter-group" onSubmit={applyDateRange}>
+          <div className="fd-field">
+            <label htmlFor="report-period">Period</label>
+            <select className="fd-input" id="report-period" name="period" value={period}
+              onChange={(event) => {
+                if (event.target.value === "Custom") {
+                  setStartDate(range.from ?? currentMonth.from ?? "");
+                  setEndDate(range.to ?? currentMonth.to ?? "");
+                }
+                setPeriod(event.target.value);
+              }}>
+              <option>This Month</option>
+              <option>Last Month</option>
+              <option>Custom</option>
+            </select>
+          </div>
+          <div className="fd-field">
+            <label htmlFor="report-start-date">From</label>
+            <input className="fd-input" id="report-start-date" name="startDate" type="date" value={draftRange.from ?? ""} max={endDate || today} required={period === "Custom"} readOnly={period !== "Custom"}
+              onChange={(event) => setStartDate(event.target.value)} />
+          </div>
+          <div className="fd-field">
+            <label htmlFor="report-end-date">To</label>
+            <input className="fd-input" id="report-end-date" name="endDate" type="date" value={draftRange.to ?? ""} min={startDate || undefined} max={today} required={period === "Custom"} readOnly={period !== "Custom"}
+              onChange={(event) => setEndDate(event.target.value)} />
+          </div>
+          <button className="fd-control fd-primary" type="submit" disabled={!today}>Apply</button>
+        </form>
         {reportType === "inventory" ? (
-          <DetailTable title={reportType === "inventory" ? "Inventory valuation" : "Daily financial summary"} result={result} className="table align-middle mb-0 fd-table fd-workflow-table">
+          <DetailTable title={reportType === "inventory" ? "Inventory valuation" : "Daily financial summary"} result={result} toolbar={renderTableToolbar} className="table align-middle mb-0 fd-table fd-workflow-table">
             <thead>
               <tr>
                 <th scope="col">Inventory</th>
@@ -150,7 +160,7 @@ export default function FinancialInventoryReportsPage() {
             </tbody>
           </DetailTable>
         ) : (
-          <DetailTable title={reportType === "inventory" ? "Inventory valuation" : "Daily financial summary"} result={result} className="table align-middle mb-0 fd-table fd-workflow-table">
+          <DetailTable title={reportType === "inventory" ? "Inventory valuation" : "Daily financial summary"} result={result} toolbar={renderTableToolbar} className="table align-middle mb-0 fd-table fd-workflow-table">
             <thead>
               <tr>
                 <th scope="col">Date</th>
