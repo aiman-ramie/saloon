@@ -1747,6 +1747,13 @@
   color: var(--salon-brand-contrast);
 }
 .front-desk-workspace .fd-control.fd-primary:hover { border-color: var(--salon-violet); background: var(--salon-violet); }
+.front-desk-workspace .fd-header-actions .fd-header-action:not(.fd-primary):hover,
+.front-desk-workspace .fd-header-actions .fd-header-action:not(.fd-primary):focus-visible,
+.front-desk-workspace .fd-header-actions .fd-header-action:not(.fd-primary):active {
+  border-color: var(--salon-violet);
+  background: var(--salon-violet);
+  color: var(--salon-brand-contrast);
+}
 .front-desk-workspace .fd-control:focus-visible,
 .front-desk-workspace .fd-control:focus-within,
 .front-desk-workspace .fd-input:focus,
