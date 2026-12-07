@@ -1,5 +1,6 @@
 import { moduleRequests } from "../moduleApi";
 import type { ApiRecord, EmptyInput, Page } from "../apiClient";
+import type { SalonPalette } from "../auth/authApi";
 
 interface OpeningDay { weekday: number; is_closed: boolean; opens_at: string | null; closes_at: string | null }
 interface ChairInput { name: string; description?: string | null; active?: boolean }
@@ -26,6 +27,7 @@ interface Reads {
 interface Writes {
   "/salon/profile": ProfileInput | FormData;
   "/salon/profile/logo": FormData;
+  "/salon/theme": { brand_theme: string; brand_palette: SalonPalette | null };
   "/salon/chairs": ChairInput;
   [path: `/salon/chairs/${number}`]: ChairInput;
   [path: `/salon/chairs/${number}/deactivate`]: EmptyInput;

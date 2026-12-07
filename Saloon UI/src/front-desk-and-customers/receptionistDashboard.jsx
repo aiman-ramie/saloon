@@ -16,6 +16,13 @@ const appointmentStatuses = {
   left_without_service: ["Left without service", "neutral"],
 };
 
+const summaryStatuses = [
+  { key: "confirmed", label: "Booked", icon: "calendar", color: "blue" },
+  { key: "checked_in", label: "Arrived", icon: "check", color: "green" },
+  { key: "completed", label: "Completed", icon: "check", color: "green" },
+  { key: "cancelled", label: "Cancelled", icon: "close", color: "red" },
+];
+
 function appointmentTime(value) {
   const time = value?.slice(11, 16);
   if (!time) return "—";
@@ -34,13 +41,23 @@ export default function DashboardPage() {
     page, per_page: TABLE_PAGE_SIZE, search: search.trim(), date, employee_id: employee, status,
   });
   const staffOptions = useFrontDeskData("/front-desk/form-options", { include_inactive_staff: 1 });
+  const floorResult = useFrontDeskData("/front-desk/live-floor", { page: 1, per_page: 3 });
   const staff = staffOptions.data?.employees ?? [];
   const staffName = staff.find(({ id }) => String(id) === employee)?.name ?? "All";
   const data = result.data ?? (result.loading ? result.previousData : undefined);
+  const floorData = floorResult.data ?? (floorResult.loading ? floorResult.previousData : undefined);
   const metrics = data?.metrics;
   const rows = data?.appointments?.data ?? [];
   const offset = (data?.appointments?.from ?? 1) - 1;
   const chairs = data?.chairs ?? [];
+  const upcoming = floorData?.upcoming_reservations?.data ?? [];
+  const visibleStatusCounts = new Map();
+  rows.forEach(({ status: rowStatus }) => {
+    visibleStatusCounts.set(rowStatus, (visibleStatusCounts.get(rowStatus) ?? 0) + 1);
+  });
+  const dateLabel = date
+    ? new Intl.DateTimeFormat(undefined, { weekday: "short", day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${date}T00:00:00`))
+    : new Intl.DateTimeFormat(undefined, { weekday: "short", day: "2-digit", month: "short", year: "numeric" }).format(new Date());
   const netCollections = metrics
     ? new Intl.NumberFormat("en-PK", { style: "currency", currency: data.currency, currencyDisplay: "code" }).format(Number(metrics.net_collections))
     : "—";
@@ -52,20 +69,18 @@ export default function DashboardPage() {
 
   return (
     <div className="fd-dashboard receptionist-dashboard-page">
-      <FrontDeskHeader title="Receptionist dashboard" leadingShortcut={
-        <>
-          <label className="fd-control fd-select fd-date">
-            <SalonIcon name="calendar" />
-            <span>{date || "Today"}</span>
-            <SalonIcon name="down" size={17} />
-            <input type="date" aria-label="Dashboard date" value={date}
-              onChange={(event) => { setDate(event.target.value); setPage(1); }}
-              onClick={(event) => event.currentTarget.showPicker?.()} />
-          </label>
-          {date && <button className="fd-control" type="button" onClick={() => { setDate(""); setPage(1); }}>Today</button>}
-        </>
+      <FrontDeskHeader title="Receptionist Dashboard" leadingShortcut={
+        <label className="fd-control fd-select fd-date">
+          <SalonIcon name="calendar" />
+          <span>{date ? dateLabel : `Today, ${dateLabel}`}</span>
+          <SalonIcon name="down" size={17} />
+          <input type="date" aria-label="Dashboard date" value={date}
+            onChange={(event) => { setDate(event.target.value); setPage(1); }}
+            onClick={(event) => event.currentTarget.showPicker?.()} />
+        </label>
       } />
       <SettingsLoad compact result={staffOptions} />
+      <SettingsLoad compact result={floorResult} />
 
       <div className="fd-metrics">
         <article className="fd-card fd-metric">
@@ -78,7 +93,7 @@ export default function DashboardPage() {
         </article>
         <article className="fd-card fd-metric">
           <span className="fd-metric-icon"><SalonIcon name="check" size={42} /></span>
-          <div><h2>Ticket Done</h2><strong>{metrics?.tickets_done ?? "—"}</strong></div>
+          <div><h2>Tickets Done</h2><strong>{metrics?.tickets_done ?? "—"}</strong></div>
         </article>
         <article className="fd-card fd-metric">
           <span className="fd-metric-icon"><SalonIcon name="coins" size={42} /></span>
@@ -87,12 +102,14 @@ export default function DashboardPage() {
       </div>
 
       <div className="fd-board">
-        <section className="fd-card fd-appointments" id="today-appointments" aria-labelledby="fd-appointments-title">
-          <DetailTable title="Appointments" result={result} wrapClassName="fd-table-wrap table-responsive" className="table align-middle mb-0 fd-table"
+        <div className="fd-dashboard-main">
+          <section className="fd-card fd-appointments" id="today-appointments" aria-labelledby="fd-appointments-title">
+            <DetailTable title="Appointments" result={result} wrapClassName="fd-table-wrap table-responsive" className="table align-middle mb-0 fd-table"
             toolbar={(downloadControls) => (
               <div className="fd-toolbar fd-dashboard-table-toolbar">
                 <div className="fd-table-heading-group">
-                  <h2 className="fd-table-heading" id="fd-appointments-title">{date ? "Appointments" : "Today’s appointments"}</h2>
+                  <h2 className="fd-table-heading" id="fd-appointments-title">{date ? "Appointments" : "Today’s Appointments"}</h2>
+                  <span className="fd-dashboard-total">{metrics?.appointments ?? "—"} total</span>
                 </div>
                 <div className="fd-dashboard-table-filters">
                   <label className="fd-control fd-select">
@@ -156,40 +173,74 @@ export default function DashboardPage() {
               })}
               {data && !rows.length && <tr><td colSpan={6} className="text-center">No appointments match your filters.</td></tr>}
             </tbody>
-          </DetailTable>
-          <SettingsPagination loading={result.loading || result.refreshing || result.searching || result.filtering} frontDesk pagination={data?.appointments} onPage={setPage} label="appointments" />
-        </section>
+            </DetailTable>
+            <SettingsPagination loading={result.loading || result.refreshing || result.searching || result.filtering} frontDesk pagination={data?.appointments} onPage={setPage} label="appointments" />
+          </section>
 
-        <section className="fd-card fd-floor fd-dashboard-floor" id="live-floor" aria-labelledby="fd-floor-title">
-          <header className="fd-floor-banner">
-            <div className="fd-floor-banner-title">
-              <span className="fd-floor-banner-icon"><SalonIcon name="chair" size={24} /></span>
-              <h2 id="fd-floor-title">Live floor</h2>
-              <Link className="fd-floor-link" to="/front-desk-and-customers/chairs-and-live-floor"
-                aria-label="Open live floor" title="Open live floor"><SalonIcon name="arrow" size={20} /></Link>
+          <section className="fd-card fd-dashboard-summary" aria-labelledby="fd-summary-title">
+            <div className="fd-dashboard-card-heading">
+              <div>
+                <h2 id="fd-summary-title">Today’s Summary</h2>
+                <p>Appointment status on this page</p>
+              </div>
+              <SalonIcon name="chart" size={21} />
             </div>
-            <dl className="fd-floor-counts">
-              <div><dt>Available</dt><dd>{metrics?.free_chairs ?? "—"}</dd></div>
-              <div><dt>In service</dt><dd>{data ? chairs.length - metrics.free_chairs : "—"}</dd></div>
-            </dl>
-          </header>
-          <ul className="fd-floor-list">
-            {chairs.map((chair) => {
-              const inService = chair.live_state === "in_service";
-              return (
-                <li className="fd-floor-chair" key={chair.id}>
-                  <span className="fd-floor-chair-icon"><SalonIcon name="chair" size={22} /></span>
-                  <div className="fd-floor-chair-details">
-                    <h3>{chair.name}</h3>
-                    {inService && chair.customer_name && <small>{chair.customer_name}</small>}
+            <div className="fd-summary-grid">
+              {summaryStatuses.map(({ key, label, icon, color }) => (
+                <article className="fd-summary-stat" key={key}>
+                  <span className={`fd-summary-stat-icon fd-${color}`}><SalonIcon name={icon} /></span>
+                  <strong>{data ? visibleStatusCounts.get(key) ?? 0 : "—"}</strong>
+                  <span>{label}</span>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <div className="fd-dashboard-side">
+          <section className="fd-card fd-floor fd-dashboard-floor" id="live-floor" aria-labelledby="fd-floor-title">
+            <header className="fd-floor-banner">
+              <div className="fd-floor-banner-title">
+                <span className="fd-floor-banner-icon"><SalonIcon name="chair" size={24} /></span>
+                <div>
+                  <span className="fd-floor-eyebrow">Salon operations</span>
+                  <h2 id="fd-floor-title">Live Floor</h2>
+                </div>
+                <Link className="fd-floor-link" to="/front-desk-and-customers/chairs-and-live-floor"
+                  aria-label="View floor" title="View floor"><span>View Floor</span><SalonIcon name="arrow" size={18} /></Link>
+              </div>
+              <dl className="fd-floor-counts">
+                <div><dt>Available</dt><dd>{metrics?.free_chairs ?? "—"}</dd></div>
+                <div><dt>In service</dt><dd>{data ? chairs.filter(({ live_state }) => live_state === "in_service").length : "—"}</dd></div>
+              </dl>
+            </header>
+          </section>
+
+          <section className="fd-card fd-dashboard-upcoming" aria-labelledby="fd-upcoming-title">
+            <header className="fd-dashboard-card-heading">
+              <div className="fd-dashboard-upcoming-title">
+                <SalonIcon name="calendar" size={20} />
+                <h2 id="fd-upcoming-title">Upcoming Appointments</h2>
+              </div>
+              <Link className="fd-text-action" to="/front-desk-and-customers/bookings-and-appointments">
+                View All <SalonIcon name="arrow" size={18} />
+              </Link>
+            </header>
+            <div className="fd-upcoming-list">
+              {upcoming.map((appointment) => (
+                <article className="fd-upcoming-row" key={appointment.id}>
+                  <time>{appointmentTime(appointment.starts_at)}</time>
+                  <div className="fd-upcoming-details">
+                    <strong>{appointment.customer_name}</strong>
+                    <span>{appointment.services?.map(({ name }) => name).join(", ") || "Appointment"}</span>
                   </div>
-                  <span className={`fd-floor-state${inService ? " is-busy" : ""}`}>{inService ? "In service" : "Free"}</span>
-                </li>
-              );
-            })}
-            {data && !chairs.length && <li className="fd-floor-empty">No active chairs.</li>}
-          </ul>
-        </section>
+                  <span className="fd-upcoming-staff"><SalonIcon name="user" size={15} />{appointment.employee_name}</span>
+                </article>
+              ))}
+              {floorData && !upcoming.length && <p className="fd-upcoming-empty">No upcoming appointments.</p>}
+            </div>
+          </section>
+        </div>
       </div>
 
     </div>

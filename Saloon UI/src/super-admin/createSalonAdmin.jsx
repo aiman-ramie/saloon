@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import FrontDeskHeader from "../layout/FrontDeskHeader.jsx";
 import SalonIcon from "../layout/SalonIcon.jsx";
+import { DEFAULT_SALON_THEME } from "../layout/salonThemes.js";
 
 export default function CreateSalonAdminPage() {
   const location = useLocation();
@@ -17,6 +18,8 @@ export default function CreateSalonAdminPage() {
       state: {
         salonName: draft.salonName || "",
         currency: draft.currency || "PKR",
+        brandTheme: draft.brandTheme || DEFAULT_SALON_THEME,
+        brandPalette: draft.brandPalette || null,
         packageName: draft.packageName || "Professional",
         ownerName: ownerName.trim(),
         ownerPhone: ownerPhone.trim(),
@@ -35,7 +38,7 @@ export default function CreateSalonAdminPage() {
         <strong>Create Salon Admin</strong>
       </nav>
       <Link className="fd-back-link sa-back-link" to="/super-admin/create-salon" state={{
-        salonName: draft.salonName, currency: draft.currency, packageName: draft.packageName,
+                salonName: draft.salonName, currency: draft.currency, brandTheme: draft.brandTheme, brandPalette: draft.brandPalette, packageName: draft.packageName,
         ownerName, ownerPhone, ownerEmail,
       }}><SalonIcon name="back" />Back to salon setup</Link>
       <form className="fd-card fd-page-panel sa-form-panel" onSubmit={continueToSalonSetup} autoComplete="off">

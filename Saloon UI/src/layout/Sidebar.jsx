@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { useSession } from "../auth/session";
 import logo from "../assets/images/salonos-wordmark.png";
 import SalonIcon from "./SalonIcon.jsx";
 
@@ -53,6 +54,7 @@ const modules = [
     slug: "salon-settings", label: "Salon Settings", icon: "settings",
     pages: [
       ["Salon Profile", "salon-profile", "settings"],
+      ["Theme & Colors", "theme-and-colors", "settings"],
       ["Chairs Management", "chairs-management", "chair"],
       ["Opening Hours", "opening-hours", "calendar"],
       ["Holidays & Closures", "holidays-and-closures", "calendarCheck"],
@@ -76,6 +78,7 @@ const superAdmin = {
 
 export default function Sidebar({ open, onNavigate, frontDesk = false }) {
   const { pathname } = useLocation();
+  const session = useSession();
   const [selection, setSelection] = useState(null);
   const expanded = selection?.pathname === pathname ? selection.slug : pathname.split("/")[1];
   const groups = pathname.startsWith("/super-admin")
@@ -106,7 +109,9 @@ export default function Sidebar({ open, onNavigate, frontDesk = false }) {
                 <SalonIcon className="fd-nav-chevron" name="down" size={17} />
               </button>
               <div id={groupId} hidden={!isExpanded}>
-                {pages.map(([name, page, pageIcon]) => (
+                {pages
+                  .filter(([, page]) => page !== "theme-and-colors" || session?.role === "salon_admin")
+                  .map(([name, page, pageIcon]) => (
                   <NavLink
                     className={({ isActive }) => `fd-nav-link${isActive ? " is-active" : ""}`}
                     to={`/${slug}/${page}`}

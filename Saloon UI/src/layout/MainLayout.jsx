@@ -1,13 +1,25 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import PageLoading from "./PageLoading.jsx";
 import Footer from "./Footer.jsx";
 import Sidebar from "./Sidebar.jsx";
+import { useSession } from "../auth/session";
+import { DEFAULT_SALON_THEME, getSalonThemeStyle } from "./salonThemes.js";
 
 export default function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { pathname, search } = useLocation();
+  const session = useSession();
+  const brand = session?.salon_id ? session.salon_brand : null;
+  const brandTheme = brand?.brand_theme;
+  const roleLabel = typeof session?.role === "string"
+    ? session.role.split("_").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ") || "Workspace"
+    : "Workspace";
+  const themeStyle = useMemo(
+    () => (brand ? getSalonThemeStyle(brandTheme || DEFAULT_SALON_THEME, brand.brand_palette) : undefined),
+    [brand, brandTheme],
+  );
   const frontDesk = pathname === "/dashboard"
     || pathname.startsWith("/front-desk-and-customers/")
     || pathname.startsWith("/services-and-inventory/")
@@ -36,8 +48,20 @@ export default function MainLayout() {
     return () => window.removeEventListener("keydown", handleShortcut);
   }, [frontDesk, toggleSidebar]);
 
+  useEffect(() => {
+    if (!themeStyle) return undefined;
+    const rootStyle = document.documentElement.style;
+    const previous = Object.keys(themeStyle).map((property) => [property, rootStyle.getPropertyValue(property)]);
+    Object.entries(themeStyle).forEach(([property, value]) => rootStyle.setProperty(property, value));
+
+    return () => previous.forEach(([property, value]) => {
+      if (value) rootStyle.setProperty(property, value);
+      else rootStyle.removeProperty(property);
+    });
+  }, [themeStyle]);
+
   return (
-    <div className={`workspace front-desk-workspace${frontDesk && sidebarCollapsed ? " fd-sidebar-collapsed" : ""}`}>
+    <div className={`workspace front-desk-workspace${frontDesk && sidebarCollapsed ? " fd-sidebar-collapsed" : ""}`} data-salon-theme={themeStyle ? "" : undefined}>
       <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} frontDesk={frontDesk} />
       {menuOpen && <button className="sidebar-backdrop d-lg-none" type="button" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
       <div className="workspace-content d-flex flex-column min-vh-100">
@@ -46,7 +70,15 @@ export default function MainLayout() {
             <Outlet context={{ menuOpen, sidebarCollapsed, toggleSidebar }} />
           </PageLoading>
         </main>
-        {!frontDesk && <Footer />}
+        {frontDesk
+          ? <footer className="fd-status-bar">
+            <span className="fd-status-item fd-status-active">Session active</span>
+            <span className="fd-status-item">{brand?.name || "SalonOS"}</span>
+            <span className="fd-status-item">Logged in: {session?.name || session?.username || "User"}</span>
+            <span className="fd-status-item">Role: {roleLabel}</span>
+            <span className="fd-status-shortcut"><kbd>Ctrl</kbd> + <kbd>B</kbd> Toggle sidebar</span>
+          </footer>
+          : <Footer />}
       </div>
     </div>
   );

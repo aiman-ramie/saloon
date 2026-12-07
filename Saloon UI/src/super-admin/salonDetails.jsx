@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import FrontDeskHeader from "../layout/FrontDeskHeader.jsx";
 import SalonIcon from "../layout/SalonIcon.jsx";
+import { DEFAULT_SALON_THEME, getSalonThemeColors, SALON_THEMES } from "../layout/salonThemes.js";
+import SalonThemeColorFields from "../salon-settings/SalonThemeColorFields.jsx";
 import { settingsLogo } from "../salon-settings/settingsApi";
 import { formatSuperAdminDate } from "./superAdminData.js";
 
@@ -15,14 +17,26 @@ export default function SalonDetailsPage() {
   const result = usePlatformData(`/salons/${salonId}`);
   const [editing, setEditing] = useState(false);
   const [savedRow, setSavedRow] = useState(null);
+  const [savedBrand, setSavedBrand] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [brandTheme, setBrandTheme] = useState(DEFAULT_SALON_THEME);
+  const [brandPalette, setBrandPalette] = useState(() => getSalonThemeColors(DEFAULT_SALON_THEME));
+  const [customPalette, setCustomPalette] = useState(false);
   const record = String(savedRow?.salon_id) === salonId ? savedRow : result.data?.salon;
   const salon = record && salonRow(record);
-  const salonBrand = result.data?.salon_brand;
+  const salonBrand = String(savedBrand?.salon_id) === salonId ? savedBrand : result.data?.salon_brand;
   const logoUrl = settingsLogo(salonBrand?.logo_path);
   const logoName = salonBrand?.name ?? record?.salon_name ?? "Salon";
   const logoInitials = logoName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+
+  useEffect(() => {
+    if (editing || !salonBrand) return;
+    const theme = salonBrand.brand_theme || DEFAULT_SALON_THEME;
+    setBrandTheme(theme);
+    setBrandPalette(getSalonThemeColors(theme, salonBrand.brand_palette));
+    setCustomPalette(Boolean(salonBrand.brand_palette));
+  }, [editing, salonBrand]);
 
   async function save(event) {
     event.preventDefault();
@@ -30,7 +44,19 @@ export default function SalonDetailsPage() {
     setPending(true);
     setError("");
     try {
-      setSavedRow(await updatePlatform(`/salons/${salonId}`, Object.fromEntries(new FormData(event.currentTarget))));
+      const fields = Object.fromEntries(new FormData(event.currentTarget));
+      const palette = customPalette ? brandPalette : null;
+      setSavedRow(await updatePlatform(`/salons/${salonId}`, {
+        salon_name: fields.salon_name,
+        owner_name: fields.owner_name,
+        owner_phone: fields.owner_phone,
+        owner_email: fields.owner_email,
+        brand_theme: brandTheme,
+        brand_palette: palette,
+      }));
+      setSavedBrand({
+        ...salonBrand, salon_id: Number(salonId), name: fields.salon_name, brand_theme: brandTheme, brand_palette: palette,
+      });
       setEditing(false);
     } catch (failure) {
       setError(apiError(failure));
@@ -87,6 +113,25 @@ export default function SalonDetailsPage() {
                 <div className="fd-field"><label>Status</label><div className="sa-readonly-status"><span className={`sa-status-badge ${salon.status === "Active" ? "is-active" : salon.status === "Expired" ? "is-expired" : "is-expiring"}`}>{salon.status}</span></div></div>
                 <div className="fd-field"><label htmlFor="detail-expiry-date">Expiry date</label><input className="fd-input" id="detail-expiry-date" readOnly value={formatSuperAdminDate(salon.expiryDate)} /></div>
               </div>
+              <fieldset className="fd-field sa-theme-field sa-detail-theme-field">
+                <legend>Salon color scheme</legend>
+                <label className="salon-theme-preset" htmlFor="detail-brand-theme">
+                  <span>Starting preset</span>
+                  <select className="fd-input" id="detail-brand-theme" value={brandTheme} disabled={!editing || pending}
+                    onChange={(event) => {
+                      setBrandTheme(event.target.value);
+                      setBrandPalette(getSalonThemeColors(event.target.value));
+                      setCustomPalette(false);
+                    }}>
+                    {SALON_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                  </select>
+                </label>
+                <SalonThemeColorFields colors={brandPalette} idPrefix="detail-salon-theme" disabled={!editing || pending}
+                  onChange={(key, value) => {
+                    setBrandPalette((current) => ({ ...current, [key]: value }));
+                    setCustomPalette(true);
+                  }} />
+              </fieldset>
               {editing && <div className="fd-form-actions">
                 <button className="fd-control" type="button" disabled={pending} onClick={() => { setEditing(false); setError(""); }}>Cancel</button>
                 <button className="fd-control fd-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>

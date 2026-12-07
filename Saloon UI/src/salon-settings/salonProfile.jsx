@@ -7,6 +7,7 @@ import SalonLocalTime from "./SalonLocalTime.jsx";
 import { lastCoveredDay } from "../super-admin/platformApi";
 import { formatSettingsDate } from "./salonSettingsData.js";
 import SettingsLoad from "./SettingsLoad.jsx";
+import { SalonThemeSettingsPanel } from "./salonThemeSettings.jsx";
 export default function SalonProfilePage() {
   const result = useSettingsData("/salon/profile");
   const subscription = useSettingsData("/salon/subscription", { per_page: 1 });
@@ -53,6 +54,7 @@ export default function SalonProfilePage() {
           </div>
         </div>
       </section>
+      <SalonThemeSettingsPanel />
       <section className="fd-card fd-page-panel settings-subscription-panel" aria-labelledby="profile-subscription-title">
         <h2 className="fd-section-title" id="profile-subscription-title">Subscription</h2>
         <SettingsLoad result={subscription} />

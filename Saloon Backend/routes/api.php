@@ -138,6 +138,7 @@ Route::prefix('v1')->middleware(['web', 'auth:web'])->controller(SalonSettingsCo
     Route::get('/salon/profile', 'profile');
     Route::patch('/salon/profile', 'updateProfile');
     Route::post('/salon/profile/logo', 'uploadLogo');
+    Route::patch('/salon/theme', 'updateTheme');
     Route::get('/salon/chairs/{chair}', 'chair')->whereNumber('chair');
     Route::post('/salon/chairs', 'saveChair');
     Route::patch('/salon/chairs/{chair}', 'saveChair')->whereNumber('chair');

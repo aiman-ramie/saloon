@@ -63,6 +63,7 @@ const OpeningHoursPage = lazy(() => import("./salon-settings/openingHours.jsx"))
 const OpeningHoursFormPage = lazy(() => import("./salon-settings/openingHoursForm.jsx"));
 const SalonLogoUploadFormPage = lazy(() => import("./salon-settings/salonLogoUploadForm.jsx"));
 const SalonProfileEditFormPage = lazy(() => import("./salon-settings/salonProfileEditForm.jsx"));
+const SalonThemeSettingsPage = lazy(() => import("./salon-settings/salonThemeSettings.jsx"));
 const SubscriptionDetailsPage = lazy(() => import("./salon-settings/subscriptionDetails.jsx"));
 const SalonProfilePage = lazy(() => import("./salon-settings/salonProfile.jsx"));
 const CreateSalonAdminPage = lazy(() => import("./super-admin/createSalonAdmin.jsx"));
@@ -151,6 +152,7 @@ export default function App() {
               <Route path="salon-profile" element={<SalonProfilePage />} />
               <Route path="salon-profile-edit" element={<SalonProfileEditFormPage />} />
               <Route path="salon-logo-upload" element={<SalonLogoUploadFormPage />} />
+              <Route path="theme-and-colors" element={<SalonThemeSettingsPage />} />
               <Route path="chairs-management" element={<ChairsManagementPage />} />
               <Route path="chair-form" element={<ChairFormPage />} />
               <Route path="opening-hours" element={<OpeningHoursPage />} />
