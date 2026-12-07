@@ -48,6 +48,8 @@
 .workspace-sidebar .nav-link.active { background: var(--salon-violet); color: var(--salon-brand-contrast); }
 .brand-link { display: inline-block; margin: .4rem .4rem 0; }
 .brand-link img { width: 9.5rem; height: auto; }
+.brand-link.has-salon-logo { display: flex; width: 100%; min-height: 76px; box-sizing: border-box; align-items: center; justify-content: center; margin: .4rem 0 0; padding: 9px 12px; }
+.brand-link.has-salon-logo img { display: block; width: 100%; height: 56px; object-fit: contain; object-position: center; }
 
 .nav-section-label {
   color: var(--salon-sidebar-contrast);
@@ -305,6 +307,8 @@
 
 .front-desk-workspace .brand-link { display: block; width: fit-content; margin: calc(6 * var(--fd-scale)) calc(20 * var(--fd-scale)) 0; }
 .front-desk-workspace .brand-link img { display: block; width: calc(181 * var(--fd-scale)); height: auto; }
+.front-desk-workspace .brand-link.has-salon-logo { display: flex; width: 100%; min-height: 76px; margin: calc(6 * var(--fd-scale)) 0 0; padding: 9px 12px; }
+.front-desk-workspace .brand-link.has-salon-logo img { width: 100%; height: 56px; object-fit: contain; }
 .fd-navigation { margin-top: calc(46 * var(--fd-scale)); }
 .fd-nav-section { padding-bottom: calc(23 * var(--fd-scale)); border-bottom: 1px solid rgb(var(--salon-sidebar-contrast-rgb) / 8%); }
 .fd-nav-heading, .fd-nav-link { display: flex; align-items: center; width: 100%; border: 0; color: var(--salon-sidebar-contrast); background: transparent; text-align: left; }
@@ -1104,7 +1108,8 @@
 .settings-section-heading h2 { margin: 0; font-size: clamp(19px, 1.6vw, 27px); }
 .settings-profile-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .settings-profile-summary { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 26px; padding: 24px 18px; border-bottom: 1px solid var(--fd-border); }
-.settings-salon-mark { display: grid; width: 150px; height: 150px; place-items: center; border: 1px solid var(--fd-outline); border-radius: 24px; background: var(--salon-lavender); color: var(--salon-ink); font-size: clamp(40px, 4vw, 68px); font-weight: 850; }
+.settings-salon-mark { display: grid; width: 180px; height: 110px; place-items: center; overflow: hidden; color: var(--salon-ink); font-size: clamp(34px, 3.5vw, 52px); font-weight: 850; }
+.settings-salon-mark img { width: 100%; height: 100%; padding: 8px; object-fit: contain; }
 .settings-profile-contact { display: grid; align-content: center; gap: 9px; }
 .settings-profile-contact h3 { margin: 0 0 3px; font-size: clamp(24px, 2.2vw, 36px); }
 .settings-profile-contact p { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(14px, 1.1vw, 18px); }
@@ -1180,8 +1185,8 @@
 .settings-current-logo { display: grid; align-content: start; justify-items: start; min-height: 285px; padding: 0 16px; border-right: 1px solid var(--fd-border); }
 .settings-current-logo h3, .settings-upload-fields h3 { margin: 0 0 5px; font-size: clamp(17px, 1.35vw, 23px); }
 .settings-current-logo p, .settings-upload-fields p { margin: 0 0 14px; color: var(--salon-muted); }
-.settings-logo-preview { display: grid; width: 180px; height: 180px; place-items: center; overflow: hidden; border-radius: 22px; background: var(--salon-ink); color: #fff; font-size: 64px; font-weight: 850; }
-.settings-logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.settings-logo-preview { display: grid; width: 240px; height: 120px; place-items: center; overflow: hidden; color: var(--salon-ink); font-size: 40px; font-weight: 850; }
+.settings-logo-preview img { width: 100%; height: 100%; padding: 8px; object-fit: contain; object-position: center; }
 .settings-upload-fields { display: grid; align-content: start; gap: 8px; }
 .settings-file-help { font-size: 13px; }
 .settings-selected-file { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px; border: 1px solid var(--fd-border); border-radius: 10px; background: var(--salon-lavender); }
@@ -1196,7 +1201,7 @@
 
 @media (max-width: 900px) {
   .settings-profile-summary { grid-template-columns: 140px minmax(0, 1fr); gap: 16px; }
-  .settings-salon-mark { width: 120px; height: 120px; }
+  .settings-salon-mark { width: 120px; height: 80px; }
   .settings-opening-hours-header, .settings-opening-hours-row { grid-template-columns: minmax(100px, .7fr) minmax(120px, .8fr) minmax(150px, 1fr) minmax(150px, 1fr); gap: 8px; }
   .settings-list-toolbar { grid-template-columns: minmax(150px, .7fr) auto minmax(200px, 1.3fr) auto; }
   .settings-list-filters > .fd-search { width: 100%; }
@@ -1703,8 +1708,8 @@
 .salon-skeleton-stat-icon { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px; }
 .salon-skeleton-stat-lines { display: grid; gap: 10px; min-width: 0; }
 .salon-skeleton-content { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr); gap: 18px; align-items: start; }
-.salon-skeleton-panel { min-width: 0; padding: 22px; border: 1px solid #e8d9cb; border-radius: 15px; background: #fff; }
-.salon-skeleton-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.salon-skeleton-panel { display: grid; align-content: start; gap: 15px; min-width: 0; padding: 22px; border: 1px solid #e8d9cb; border-radius: 15px; background: #fff; }
+.salon-skeleton-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .salon-skeleton-line.is-panel-title { width: 185px; height: 19px; border-radius: 6px; }
 .salon-skeleton-panel-action { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 10px; }
 .salon-skeleton-search { display: block; width: 100%; height: 42px; margin-bottom: 16px; border: 1px solid #eadfd4; border-radius: 10px; }
@@ -1720,6 +1725,51 @@
 .salon-skeleton-summary-value { width: 116px; height: 33px; border-radius: 7px; }
 .salon-skeleton-summary-chart { width: 100%; height: 68px; border-radius: 9px; }
 .salon-skeleton-list-item { width: 100%; height: 34px; border-radius: 8px; }
+.salon-skeleton-list-toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(110px, 140px)) auto; gap: 10px; align-items: center; }
+.salon-skeleton-list-toolbar .salon-skeleton-search { margin: 0; }
+.salon-skeleton-filter { display: block; width: 120px; max-width: 100%; height: 40px; border: 1px solid #eadfd4; border-radius: 9px; }
+.salon-skeleton-toolbar-action { display: block; width: 112px; height: 40px; border: 1px solid #eadfd4; border-radius: 9px; }
+.salon-skeleton-toolbar-action.is-primary { background: #a78163; border-color: #a78163; }
+.salon-skeleton-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 7px; padding-top: 3px; }
+.salon-skeleton-page-number { display: block; width: 30px; height: 30px; border: 1px solid #eadfd4; border-radius: 8px; }
+.salon-skeleton-form-panel { width: min(100%, 940px); }
+.salon-skeleton-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; }
+.salon-skeleton-field { display: grid; gap: 9px; min-width: 0; }
+.salon-skeleton-field.is-wide { grid-column: 1 / -1; }
+.salon-skeleton-line.is-field-label { width: 92px; height: 9px; }
+.salon-skeleton-input { display: block; width: 100%; height: 43px; border: 1px solid #eadfd4; border-radius: 9px; }
+.salon-skeleton-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 7px; }
+.salon-skeleton-line.is-back-link { width: 138px; height: 11px; }
+.salon-skeleton-detail-hero { display: flex; align-items: center; gap: 18px; }
+.salon-skeleton-detail-avatar { display: block; width: 68px; height: 68px; flex: 0 0 auto; border-radius: 50%; }
+.salon-skeleton-detail-hero .salon-skeleton-toolbar-action { margin-left: auto; }
+.salon-skeleton-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.salon-skeleton-detail-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+.salon-skeleton-detail-rows .salon-skeleton-line { width: 78%; }
+.salon-skeleton-detail-table { grid-column: 1 / -1; }
+.salon-skeleton-report-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
+.salon-skeleton-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.salon-skeleton-report-chart { display: block; width: 100%; height: 188px; border-radius: 10px; }
+.salon-skeleton-report-chart.is-compact { height: 142px; }
+.salon-skeleton-report-table { grid-column: 1 / -1; }
+.salon-skeleton-settings-layout { display: grid; grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.salon-skeleton-settings-nav { gap: 12px; }
+.salon-skeleton-list-item.is-selected { border: 1px solid #e8d9cb; background: #f7f1eb; }
+.salon-skeleton-settings-section { display: grid; gap: 14px; padding-top: 7px; }
+.salon-skeleton-settings-section .salon-skeleton-line:not(.is-panel-title) { width: 80%; }
+.salon-skeleton-floor-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(230px, .8fr); gap: 18px; align-items: start; }
+.salon-skeleton-chair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.salon-skeleton-chair { display: block; width: 100%; height: 112px; border: 1px solid #eadfd4; border-radius: 12px; }
+.salon-skeleton-floor-table { grid-column: 1 / -1; }
+.salon-skeleton-workflow-layout { display: grid; grid-template-columns: minmax(240px, .85fr) minmax(0, 1.55fr); gap: 18px; align-items: start; }
+.salon-skeleton-workflow-layout.is-checkout { grid-template-columns: minmax(0, 1.45fr) minmax(240px, .75fr); }
+.salon-skeleton-checkout-summary { align-self: start; }
+.salon-skeleton-payment-options { display: flex; flex-wrap: wrap; gap: 9px; }
+.salon-skeleton-payment-options .salon-skeleton-filter { flex: 1 1 100px; }
+.salon-skeleton-inventory-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(220px, .8fr); gap: 18px; }
+.salon-skeleton-inventory-chart { display: block; width: 100%; height: 170px; border-radius: 10px; }
+.salon-skeleton-inventory-table { grid-column: 1 / -1; }
+.salon-skeleton-help-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .salon-skeleton-block { position: relative; overflow: hidden; background: linear-gradient(100deg, var(--skeleton-base) 20%, var(--skeleton-highlight) 42%, var(--skeleton-base) 64%); background-size: 220% 100%; animation: salon-skeleton-shimmer 1.5s ease-in-out infinite; }
 .salon-skeleton-block.is-dark { --skeleton-base: #40352f; --skeleton-highlight: #5a4940; }
 @keyframes salon-skeleton-shimmer { to { background-position-x: -220%; } }
@@ -1728,6 +1778,11 @@
   .salon-skeleton-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .salon-skeleton-content { grid-template-columns: minmax(0, 1.5fr) minmax(205px, .8fr); }
   .salon-skeleton-stat { min-height: 88px; }
+  .salon-skeleton-list-toolbar { grid-template-columns: minmax(0, 1fr) repeat(2, 110px); }
+  .salon-skeleton-list-toolbar .salon-skeleton-toolbar-action { display: none; }
+  .salon-skeleton-report-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salon-skeleton-detail-grid, .salon-skeleton-report-grid, .salon-skeleton-inventory-grid { grid-template-columns: minmax(0, 1fr); }
+  .salon-skeleton-detail-table, .salon-skeleton-report-table, .salon-skeleton-inventory-table, .salon-skeleton-floor-table { grid-column: auto; }
 }
 @media (max-width: 760px) {
   .salon-skeleton-screen { display: block; }
@@ -1737,6 +1792,10 @@
   .salon-skeleton-content { grid-template-columns: minmax(0, 1fr); }
   .salon-skeleton-side-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .salon-skeleton-panel { padding: 17px; }
+  .salon-skeleton-settings-layout, .salon-skeleton-floor-layout, .salon-skeleton-workflow-layout, .salon-skeleton-workflow-layout.is-checkout { grid-template-columns: minmax(0, 1fr); }
+  .salon-skeleton-settings-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salon-skeleton-help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salon-skeleton-floor-table { grid-column: auto; }
 }
 @media (max-width: 480px) {
   .salon-skeleton-main { gap: 17px; padding: 14px 12px 24px; }
@@ -1746,9 +1805,17 @@
   .salon-skeleton-stat-icon { width: 34px; height: 34px; }
   .salon-skeleton-content { gap: 12px; }
   .salon-skeleton-panel { padding: 14px; }
+  .salon-skeleton-list-toolbar { grid-template-columns: minmax(0, 1fr) 92px; }
+  .salon-skeleton-list-toolbar > .salon-skeleton-filter:last-of-type { display: none; }
+  .salon-skeleton-list-toolbar .salon-skeleton-search { grid-column: 1 / -1; }
   .salon-skeleton-table-row { grid-template-columns: 1fr 1fr 62px; gap: 10px; padding-inline: 10px; }
   .salon-skeleton-table-row > :nth-child(3) { display: none; }
   .salon-skeleton-side-panels { grid-template-columns: minmax(0, 1fr); }
+  .salon-skeleton-fields, .salon-skeleton-report-filters, .salon-skeleton-detail-rows, .salon-skeleton-help-grid { grid-template-columns: minmax(0, 1fr); }
+  .salon-skeleton-field.is-wide { grid-column: auto; }
+  .salon-skeleton-detail-hero { flex-wrap: wrap; }
+  .salon-skeleton-detail-hero .salon-skeleton-toolbar-action { margin-left: 0; }
+  .salon-skeleton-settings-nav { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .salon-skeleton-block { animation: none; }
@@ -1922,7 +1989,6 @@
 .front-desk-workspace .sa-form-panel,
 .front-desk-workspace .sa-context-panel,
 .front-desk-workspace .sa-renew-form { border-color: var(--salon-surface-alt); }
-.front-desk-workspace .settings-salon-mark,
 .front-desk-workspace .settings-count-badge,
 .front-desk-workspace .settings-affected-bookings > div > svg,
 .front-desk-workspace .ehr-id-badge,
@@ -1933,7 +1999,8 @@
   background: var(--salon-surface-alt);
   color: var(--salon-ink);
 }
-.front-desk-workspace .settings-logo-preview { background: var(--salon-ink); }
+.front-desk-workspace .settings-salon-mark { background: transparent; }
+.front-desk-workspace .settings-logo-preview { background: transparent; }
 .front-desk-workspace .finance-currency-input > span,
 .front-desk-workspace .si-overview-metrics .fd-live-metric > svg,
 .front-desk-workspace .help-shortcut-arrow,

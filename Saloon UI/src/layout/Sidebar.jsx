@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSession } from "../auth/session";
 import logo from "../assets/images/salonos-wordmark.png";
+import { settingsLogo } from "../salon-settings/settingsApi";
 import SalonIcon from "./SalonIcon.jsx";
 
 const dashboardPath = "/front-desk-and-customers/receptionist-dashboard";
@@ -79,6 +80,8 @@ const superAdmin = {
 export default function Sidebar({ open, onNavigate, frontDesk = false }) {
   const { pathname } = useLocation();
   const session = useSession();
+  const salonLogo = settingsLogo(session?.salon_brand?.logo_path);
+  const salonName = session?.salon_brand?.name;
   const [selection, setSelection] = useState(null);
   const expanded = selection?.pathname === pathname ? selection.slug : pathname.split("/")[1];
   const groups = pathname.startsWith("/super-admin")
@@ -87,8 +90,8 @@ export default function Sidebar({ open, onNavigate, frontDesk = false }) {
 
   return (
     <aside className={`workspace-sidebar p-3 ${open ? "is-open" : ""}`} id="workspace-navigation">
-      <Link to={dashboardPath} className="brand-link" onClick={onNavigate} aria-label="SalonOS overview">
-        <img src={logo} alt="SalonOS" />
+      <Link to={dashboardPath} className={`brand-link${salonLogo ? " has-salon-logo" : ""}`} onClick={onNavigate} aria-label="SalonOS overview">
+        <img src={salonLogo || logo} alt={salonLogo ? `${salonName || "Salon"} logo` : "SalonOS"} />
       </Link>
       <nav className="fd-navigation" aria-label="Main navigation">
         {groups.map(({ slug, label, icon, pages }) => {
