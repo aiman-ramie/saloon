@@ -43,7 +43,7 @@ class AuthController extends Controller
     {
         $user = $request->user('web');
         $brand = $user->salon_id ? Salon::find($user->salon_id, [
-            'name', 'phone', 'address', 'city', 'country', 'logo_path', 'brand_color', 'brand_theme', 'brand_palette',
+            'name', 'phone', 'address', 'city', 'country', 'timezone', 'logo_path', 'brand_color', 'brand_theme', 'brand_palette',
         ]) : null;
 
         return response()->json([

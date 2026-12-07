@@ -9,6 +9,7 @@ use App\Http\Requests\Platform\StoreSalonRequest;
 use App\Models\Branch;
 use App\Models\Package;
 use App\Models\Salon;
+use App\Services\CurrencyCatalog;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
@@ -223,7 +224,7 @@ class SuperAdminController extends Controller
 
         return ReadCache::remember($request, function (): JsonResponse {
             return response()->json(['data' => [
-                'currencies' => Salon::CURRENCIES,
+                'currencies' => CurrencyCatalog::codes(),
                 'packages' => Package::query()
                     ->where('term_months', '>', 0)->orderBy('id')->get(['id', 'name', 'term_months']),
             ]]);

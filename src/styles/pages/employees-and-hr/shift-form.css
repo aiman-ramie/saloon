@@ -1,2 +1,0 @@
-/* Styles for Shift Form. Shared shell styles live in src/styles/global.css. */
-.shift-booking-warning, .leave-booking-warning, .chair-booking-warning, .opening-hours-warning { margin-top: 18px; padding: 12px 13px; border: 1px solid #f1dfb8; border-radius: 8px; color: #80612e; background: #fff9ea; font-size: 10px; line-height: 1.5; }

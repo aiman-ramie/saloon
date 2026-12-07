@@ -1,9 +1,0 @@
-/* Styles for Employee Profile. Shared shell styles live in src/styles/global.css. */
-.employee-profile-panel { padding: 21px; }
-.employee-profile-panel .detail-columns { padding-bottom: 20px; }
-.employee-profile-panel .detail-history { margin-top: 20px; }
-.employee-salary-history .table-wrap { margin-top: 10px; }
-@media (max-width: 600px) {
-  .employee-profile-panel { padding: 15px; }
-  .employee-profile-panel .detail-banner { align-items: flex-start; flex-wrap: wrap; }
-}

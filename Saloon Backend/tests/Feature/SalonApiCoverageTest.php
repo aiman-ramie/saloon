@@ -3,10 +3,12 @@
 use App\Models\Package;
 use App\Models\Salon;
 use App\Models\User;
+use App\Services\CurrencyCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -16,6 +18,12 @@ it('exercises every registered API route through the salon workflows', function 
     $this->travelTo(now()->setDate(2026, 11, 26)->setTime(10, 0));
     $this->seed();
     Storage::fake('public');
+    Http::fake([
+        CurrencyCatalog::ENDPOINT => Http::response([
+            ['iso_code' => 'EUR', 'type' => 'currency'],
+            ['iso_code' => 'XAU', 'type' => 'metal'],
+        ]),
+    ]);
 
     $platform = User::where('role', 'super_admin')->firstOrFail();
     $admin = User::where('email', 'salon-owner-1@salonos.test')->firstOrFail();
@@ -68,7 +76,7 @@ it('exercises every registered API route through the salon workflows', function 
     $get('/platform/dashboard?per_page=2&expires_within=7&package_id=1');
     $get('/platform/salons?search=salon&per_page=2&page=2');
     $form = $get('/platform/salons/create');
-    expect($form['currencies'])->toBe(['PKR', 'USD', 'AED']);
+    expect($form['currencies'])->toBe(['PKR', 'USD', 'AED', 'EUR']);
     expect(array_column($form['packages'], 'name'))->toBe(['Basic', 'Professional', 'Enterprise']);
     $send('POST', '/platform/salons', [
         'salon_name' => 'Invalid Theme Salon', 'owner_name' => 'Test Owner',

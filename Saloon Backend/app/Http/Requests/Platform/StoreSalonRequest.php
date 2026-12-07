@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Platform;
 
 use App\Models\Salon;
+use App\Services\CurrencyCatalog;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
@@ -41,7 +42,7 @@ class StoreSalonRequest extends FormRequest
                     $fail('The initial password must be at most 72 bytes and cannot contain a null character.');
                 }
             }],
-            'currency' => ['required', Rule::in(Salon::CURRENCIES)],
+            'currency' => ['required', Rule::in(CurrencyCatalog::codes())],
             'package_id' => ['required', 'integer', 'min:1'],
             'brand_theme' => ['sometimes', 'required', Rule::in(Salon::BRAND_THEMES)],
             'brand_color' => ['sometimes', 'required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
