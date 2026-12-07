@@ -26,7 +26,8 @@ class StoreSalonRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $paletteFields = Salon::BRAND_PALETTE_FIELDS;
+        $rules = [
             'salon_name' => ['required', 'string', 'max:120'],
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 ()-]*$/', function ($attribute, $value, $fail): void {
@@ -42,6 +43,14 @@ class StoreSalonRequest extends FormRequest
             }],
             'currency' => ['required', Rule::in(Salon::CURRENCIES)],
             'package_id' => ['required', 'integer', 'min:1'],
+            'brand_theme' => ['sometimes', 'required', Rule::in(Salon::BRAND_THEMES)],
+            'brand_color' => ['sometimes', 'required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'brand_palette' => ['sometimes', 'nullable', 'array:'.implode(',', $paletteFields)],
         ];
+        foreach ($paletteFields as $field) {
+            $rules["brand_palette.{$field}"] = ['required_with:brand_palette', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'];
+        }
+
+        return $rules;
     }
 }

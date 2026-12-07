@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import FrontDeskHeader from "../layout/FrontDeskHeader.jsx";
 import SalonIcon from "../layout/SalonIcon.jsx";
+import { setSession, useSession } from "../auth/session";
 import { showToast } from "../layout/feedback.js";
 import { settingsLogo, useSettingsData, useSettingsSave } from "./settingsApi";
 import SalonLocalTime from "./SalonLocalTime.jsx";
@@ -14,6 +15,7 @@ export default function SalonProfileEditFormPage() {
 }
 
 function ProfileForm({ initial }) {
+  const session = useSession();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(initial);
   const [preview, setPreview] = useState("");
@@ -50,7 +52,12 @@ function ProfileForm({ initial }) {
 
     void save(replacingLogo ? "post" : "patch", "/salon/profile",
       replacingLogo ? fields : Object.fromEntries(fields), "Profile saved.",
-      () => navigate("/salon-settings/salon-profile", { replace: true }));
+      (data) => {
+        if (replacingLogo && session?.salon_brand) {
+          setSession({ ...session, salon_brand: { ...session.salon_brand, logo_path: data.logo_path } });
+        }
+        navigate("/salon-settings/salon-profile", { replace: true });
+      });
   }
 
   return (

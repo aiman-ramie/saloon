@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import FrontDeskHeader from "../layout/FrontDeskHeader.jsx";
 import SalonIcon from "../layout/SalonIcon.jsx";
+import { setSession, useSession } from "../auth/session";
 import { settingsLogo, useSettingsData, useSettingsSave } from "./settingsApi";
 import SettingsLoad from "./SettingsLoad.jsx";
 
@@ -14,6 +15,7 @@ export default function SalonLogoUploadFormPage() {
 }
 
 function LogoForm({ initial }) {
+  const session = useSession();
   const [profile, setProfile] = useState(initial);
   const { save, pending } = useSettingsSave();
   const [file, setFile] = useState(null);
@@ -49,6 +51,9 @@ function LogoForm({ initial }) {
     const form = event.currentTarget;
     void save("post", "/salon/profile/logo", new FormData(form), "Salon logo uploaded.", (data) => {
       setProfile((value) => ({ ...value, ...data }));
+      if (session?.salon_brand) {
+        setSession({ ...session, salon_brand: { ...session.salon_brand, logo_path: data.logo_path } });
+      }
       setFile(null);
       form.reset();
     });

@@ -93,7 +93,9 @@ class SuperAdminController extends Controller
 
             return response()->json(['data' => [
                 'salon' => $row,
-                'salon_brand' => $salon->only(['name', 'phone', 'address', 'city', 'country', 'logo_path']),
+                'salon_brand' => $salon->only([
+                    'name', 'phone', 'address', 'city', 'country', 'logo_path', 'brand_theme', 'brand_palette',
+                ]),
                 'today' => today()->toDateString(),
                 'branches' => Branch::where('salon_id', $salon->id)->orderBy('id')->get(['id', 'name']),
                 'subscription_history' => $this->packageHistory($salon),
@@ -115,13 +117,24 @@ class SuperAdminController extends Controller
             abort_unless($owner, 409, 'This salon has no owner account to update.');
 
             $fields = (new StoreSalonRequest)->rules();
+            $paletteRules = array_filter($fields, fn ($key) => $key === 'brand_palette'
+                || str_starts_with($key, 'brand_palette.'), ARRAY_FILTER_USE_KEY);
             $input = $request->validate([
                 'salon_name' => $fields['salon_name'],
                 'owner_name' => $fields['owner_name'],
                 'owner_phone' => $fields['owner_phone'],
                 'owner_email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($owner)],
+                'brand_theme' => $fields['brand_theme'],
+                ...$paletteRules,
             ]);
-            $record->update(['name' => $input['salon_name']]);
+            $updates = ['name' => $input['salon_name']];
+            if (array_key_exists('brand_theme', $input)) {
+                $updates['brand_theme'] = $input['brand_theme'];
+            }
+            if (array_key_exists('brand_palette', $input)) {
+                $updates['brand_palette'] = $input['brand_palette'];
+            }
+            $record->forceFill($updates)->save();
             $owner->forceFill([
                 'name' => $input['owner_name'],
                 'phone' => $input['owner_phone'],
@@ -231,6 +244,9 @@ class SuperAdminController extends Controller
             $now = now();
             $salon = Salon::create([
                 'name' => $input['salon_name'], 'currency' => $input['currency'],
+                'brand_color' => $input['brand_color'] ?? Salon::DEFAULT_BRAND_COLOR,
+                'brand_theme' => $input['brand_theme'] ?? Salon::DEFAULT_BRAND_THEME,
+                'brand_palette' => $input['brand_palette'] ?? null,
             ]);
             $branch = Branch::create([
                 'salon_id' => $salon->id, 'name' => 'Main Branch',

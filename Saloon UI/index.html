@@ -6,9 +6,69 @@
     <meta name="theme-color" content="#342A25" />
     <link rel="icon" type="image/png" href="./src/assets/images/salonos-wordmark.png" />
     <title>SalonOS</title>
+    <style>
+      html, body, #root { min-height: 100%; margin: 0; }
+      body { background: #FAF7F3; }
+      .salon-startup-skeleton { --base: #eadfd4; --highlight: #faf7f3; position: fixed; z-index: 2000; inset: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; overflow: auto; background: #faf7f3; }
+      .salon-startup-sidebar { display: grid; align-content: start; gap: 24px; padding: 28px 18px; background: #342a25; }
+      .salon-startup-brand { display: flex; align-items: center; gap: 11px; padding: 0 5px 8px; }
+      .salon-startup-brand b, .salon-startup-nav i, .salon-startup-account i, .salon-startup-topbar i, .salon-startup-heading i, .salon-startup-stat i, .salon-startup-panel i { display: block; background: linear-gradient(100deg, var(--base) 20%, var(--highlight) 42%, var(--base) 64%); background-size: 220% 100%; animation: salon-startup-shimmer 1.5s ease-in-out infinite; }
+      .salon-startup-sidebar b, .salon-startup-sidebar i { --base: #40352f; --highlight: #5a4940; }
+      .salon-startup-brand b:first-child { width: 34px; height: 34px; border-radius: 10px; }
+      .salon-startup-brand b:last-child { width: 118px; height: 19px; border-radius: 6px; }
+      .salon-startup-nav { display: grid; gap: 10px; }
+      .salon-startup-nav i { height: 39px; border-radius: 9px; opacity: .72; }
+      .salon-startup-account { display: flex; align-items: center; gap: 11px; margin-top: auto; }
+      .salon-startup-account i:first-child { width: 38px; height: 38px; border-radius: 50%; }
+      .salon-startup-account i:last-child { width: 110px; height: 11px; border-radius: 99px; }
+      .salon-startup-main { display: grid; align-content: start; gap: 28px; min-width: 0; padding: 24px clamp(22px, 3vw, 46px) 36px; }
+      .salon-startup-topbar, .salon-startup-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .salon-startup-topbar i { width: 110px; height: 13px; border-radius: 99px; }
+      .salon-startup-topbar i:last-child { width: 38px; height: 38px; }
+      .salon-startup-heading { min-height: 72px; }
+      .salon-startup-heading i:first-child { width: clamp(190px, 25vw, 300px); height: 24px; border-radius: 7px; }
+      .salon-startup-heading i:last-child { width: 128px; height: 40px; border-radius: 10px; }
+      .salon-startup-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .salon-startup-stat { display: flex; align-items: center; gap: 13px; min-height: 105px; padding: 18px; border: 1px solid #e8d9cb; border-radius: 14px; background: #fff; }
+      .salon-startup-stat i:first-child { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px; }
+      .salon-startup-stat i:last-child { width: 80px; height: 15px; border-radius: 99px; }
+      .salon-startup-content { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr); gap: 18px; }
+      .salon-startup-panel { display: grid; align-content: start; gap: 16px; min-height: 250px; padding: 22px; border: 1px solid #e8d9cb; border-radius: 15px; background: #fff; }
+      .salon-startup-panel i { height: 13px; border-radius: 99px; }
+      .salon-startup-panel i:first-child { width: 48%; height: 20px; border-radius: 6px; }
+      .salon-startup-panel i:nth-child(2) { width: 100%; height: 42px; border: 1px solid #eadfd4; border-radius: 10px; }
+      .salon-startup-panel i:nth-child(n+3) { width: 80%; height: 34px; border-radius: 8px; }
+      @keyframes salon-startup-shimmer { to { background-position-x: -220%; } }
+      @media (max-width: 1100px) { .salon-startup-skeleton { grid-template-columns: 218px minmax(0, 1fr); } .salon-startup-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 760px) { .salon-startup-skeleton { display: block; } .salon-startup-sidebar { display: none; } .salon-startup-main { gap: 22px; padding: 18px 16px 28px; } .salon-startup-content { grid-template-columns: minmax(0, 1fr); } }
+      @media (max-width: 480px) { .salon-startup-main { gap: 17px; padding: 14px 12px 24px; } .salon-startup-stats { gap: 10px; } .salon-startup-stat { min-height: 78px; gap: 9px; padding: 12px; } .salon-startup-stat i:first-child { width: 34px; height: 34px; } }
+      @media (prefers-reduced-motion: reduce) { .salon-startup-skeleton i, .salon-startup-skeleton b { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="salon-startup-skeleton" role="status" aria-label="Loading SalonOS">
+        <aside class="salon-startup-sidebar">
+          <div class="salon-startup-brand"><b></b><b></b></div>
+          <div class="salon-startup-nav"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="salon-startup-account"><i></i><i></i></div>
+        </aside>
+        <main class="salon-startup-main">
+          <div class="salon-startup-topbar"><i></i><i></i></div>
+          <div class="salon-startup-heading"><i></i><i></i></div>
+          <div class="salon-startup-stats">
+            <div class="salon-startup-stat"><i></i><i></i></div>
+            <div class="salon-startup-stat"><i></i><i></i></div>
+            <div class="salon-startup-stat"><i></i><i></i></div>
+            <div class="salon-startup-stat"><i></i><i></i></div>
+          </div>
+          <div class="salon-startup-content">
+            <div class="salon-startup-panel"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="salon-startup-panel"><i></i><i></i><i></i><i></i></div>
+          </main>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

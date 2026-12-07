@@ -44,6 +44,7 @@ legacy application data.
 Run `php artisan migrate --seed` in the local environment to create the dedicated demo salon and its linked workflow records. Re-running the command preserves existing records.
 
 The browser obtains a CSRF cookie through Sanctum and signs in through the session login endpoint.
+When creating a salon, the platform selects one of six complete `brand_theme` presets: warm neutral, rose blush, ocean blue, sage green, royal plum, or charcoal gold. Authenticated salon accounts receive the preset as part of `salon_brand`, and the UI applies its coordinated colors throughout the shared Salon Admin and receptionist workspace.
 
 ## Redis API read cache
 

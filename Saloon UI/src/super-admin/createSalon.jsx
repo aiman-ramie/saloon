@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import FrontDeskHeader from "../layout/FrontDeskHeader.jsx";
 import SalonIcon from "../layout/SalonIcon.jsx";
+import { DEFAULT_SALON_THEME, getSalonThemeColors, SALON_THEMES } from "../layout/salonThemes.js";
+import SalonThemeColorFields from "../salon-settings/SalonThemeColorFields.jsx";
 import { apiError, postPlatform, usePlatformData } from "./platformApi";
 
 const currencyLabels = { PKR: "PKR (Rs)", USD: "USD ($)", AED: "AED (د.إ)" };
@@ -16,6 +18,9 @@ export default function CreateSalonPage() {
   const [ownerEmail, setOwnerEmail] = useState(draft.ownerEmail || "");
   const [salonName, setSalonName] = useState(draft.salonName || "");
   const [currency, setCurrency] = useState(draft.currency || "PKR");
+  const [brandTheme, setBrandTheme] = useState(draft.brandTheme || DEFAULT_SALON_THEME);
+  const [brandPalette, setBrandPalette] = useState(() => getSalonThemeColors(draft.brandTheme || DEFAULT_SALON_THEME, draft.brandPalette));
+  const [customPalette, setCustomPalette] = useState(Boolean(draft.brandPalette));
   const [packageName, setPackageName] = useState(draft.packageName || "Professional");
   const [ownerName, setOwnerName] = useState(draft.ownerName || "");
   const [ownerPhone, setOwnerPhone] = useState(draft.ownerPhone || "");
@@ -27,7 +32,7 @@ export default function CreateSalonPage() {
 
   function openAdminSetup() {
     navigate("/super-admin/create-salon-admin", {
-      state: { salonName, currency, packageName, ownerName, ownerPhone, ownerEmail },
+      state: { salonName, currency, brandTheme, brandPalette: customPalette ? brandPalette : null, packageName, ownerName, ownerPhone, ownerEmail },
     });
   }
 
@@ -36,6 +41,7 @@ export default function CreateSalonPage() {
     if (pending || !selectedPackage) return;
     const payload = Object.fromEntries(new FormData(event.currentTarget));
     payload.package_id = selectedPackage.id;
+    payload.brand_palette = customPalette ? brandPalette : null;
     setErrorMessage("");
     setPending(true);
     try {
@@ -89,6 +95,39 @@ export default function CreateSalonPage() {
                   {packageNames.map((name) => <option key={name} value={name}>{name}</option>)}
                 </select>
               </div>
+              <fieldset className="fd-field sa-theme-field">
+                <legend>Salon color scheme <span className="fd-required">*</span></legend>
+                <div className="sa-theme-grid">
+                  {SALON_THEMES.map((theme) => (
+                    <label className="sa-theme-option" key={theme.id}>
+                      <input type="radio" name="brand_theme" value={theme.id} required
+                        checked={brandTheme === theme.id} onChange={() => {
+                          setBrandTheme(theme.id);
+                          setBrandPalette(getSalonThemeColors(theme.id));
+                          setCustomPalette(false);
+                        }} />
+                      <span className="sa-theme-card">
+                        <span className="sa-theme-swatches" aria-hidden="true">
+                          {[theme.colors.primary, theme.colors.text, theme.colors.background, theme.colors.surfaceAlt, theme.colors.muted]
+                            .map((color, index) => <span key={index} style={{ backgroundColor: color }} />)}
+                        </span>
+                        <strong>{theme.name}</strong>
+                        <small>{theme.description}</small>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <small className="sa-theme-help">Applied across the Salon Admin and receptionist panels.</small>
+                <div className="sa-theme-customizer">
+                  <h3>Customize this salon’s colors</h3>
+                  <p>Adjust the selected palette now, or leave it unchanged to use the preset.</p>
+                  <SalonThemeColorFields colors={brandPalette} idPrefix="create-salon-theme" disabled={pending}
+                    onChange={(key, value) => {
+                      setBrandPalette((current) => ({ ...current, [key]: value }));
+                      setCustomPalette(true);
+                    }} />
+                </div>
+              </fieldset>
             </div>
           </section>
           <section className="fd-card fd-page-panel sa-form-panel" aria-labelledby="new-salon-admin-title">

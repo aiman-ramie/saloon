@@ -3,9 +3,12 @@ import type { ApiRecord, NumericInput, Page, Query } from "../apiClient";
 import { usePageData } from "../auth/usePageData";
 import { invalidatePageData } from "../queryClient";
 import type { ModuleResult } from "../auth/usePageData";
+import type { SalonPalette } from "../auth/authApi";
 
 interface SalonInput { salon_name: string; owner_name: string; owner_phone: string; owner_email: string }
-interface CreateSalonInput extends SalonInput { currency: string; package_id: NumericInput; initial_password: string }
+interface SalonThemeInput { brand_theme: string; brand_palette: SalonPalette | null }
+interface CreateSalonInput extends SalonInput, SalonThemeInput { currency: string; package_id: NumericInput; initial_password: string }
+interface UpdateSalonInput extends SalonInput, SalonThemeInput {}
 interface SalonRow {
   salon_id: number;
   salon_name: string;
@@ -25,6 +28,8 @@ interface SalonBrand {
   city: string | null;
   country: string | null;
   logo_path: string | null;
+  brand_theme: string;
+  brand_palette: SalonPalette | null;
 }
 interface SubscriptionInput {
   action: "renew" | "change_package";
@@ -73,9 +78,9 @@ export async function postPlatform(path: string, payload: CreateSalonInput | Sub
 }
 
 type PasswordInput = { password: string; password_confirmation: string };
-export function updatePlatform(path: `/salons/${number}`, payload: SalonInput): Promise<SalonRow>;
+export function updatePlatform(path: `/salons/${number}`, payload: UpdateSalonInput): Promise<SalonRow>;
 export function updatePlatform(path: `/salons/${number}/owner-password`, payload: PasswordInput): Promise<null>;
-export async function updatePlatform(path: string, payload: SalonInput | PasswordInput) {
+export async function updatePlatform(path: string, payload: UpdateSalonInput | PasswordInput) {
   const data = await requestWrite(api, "patch", path, payload);
   void invalidatePageData("/platform" + path);
   return data;

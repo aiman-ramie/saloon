@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Package;
+use App\Models\Salon;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -69,6 +70,24 @@ it('exercises every registered API route through the salon workflows', function 
     $form = $get('/platform/salons/create');
     expect($form['currencies'])->toBe(['PKR', 'USD', 'AED']);
     expect(array_column($form['packages'], 'name'))->toBe(['Basic', 'Professional', 'Enterprise']);
+    $send('POST', '/platform/salons', [
+        'salon_name' => 'Invalid Theme Salon', 'owner_name' => 'Test Owner',
+        'owner_phone' => '03001111111', 'owner_email' => 'invalid-theme@salonos.test',
+        'initial_password' => 'InitialTestPass2026', 'currency' => 'PKR',
+        'package_id' => $basic->id, 'brand_theme' => 'unknown-scheme',
+    ], 422);
+    $platformPalette = [
+        'primary' => '#245B78', 'sidebar' => '#19323D', 'background' => '#F1F7F9',
+        'surface' => '#FFFFFF', 'surfaceAlt' => '#DDEBF0', 'text' => '#19323D',
+        'muted' => '#4C6470', 'border' => '#DDEBF0',
+    ];
+    $send('POST', '/platform/salons', [
+        'salon_name' => 'Invalid Palette Salon', 'owner_name' => 'Test Owner',
+        'owner_phone' => '03001111111', 'owner_email' => 'invalid-palette@salonos.test',
+        'initial_password' => 'InitialTestPass2026', 'currency' => 'PKR',
+        'package_id' => $basic->id, 'brand_theme' => 'ocean-blue',
+        'brand_palette' => array_replace($platformPalette, ['sidebar' => 'blue']),
+    ], 422)->assertJsonValidationErrors(['brand_palette.sidebar']);
 
     foreach (['USD', 'AED'] as $currency) {
         $created = $post('/platform/salons', [
@@ -78,25 +97,37 @@ it('exercises every registered API route through the salon workflows', function 
         ]);
         $details = $get('/platform/salons/'.$created['salon_id']);
         expect($details['salon']['currency'])->toBe($currency);
+        $user = User::findOrFail($created['user_id']);
+        expect($get('/auth/me')['salon_brand']['brand_theme'])->toBe(Salon::DEFAULT_BRAND_THEME);
+        $user = $platform;
     }
 
     $new = $post('/platform/salons', ['salon_name' => 'Coverage Salon', 'owner_name' => 'Test Owner',
         'owner_phone' => '03001111111', 'owner_email' => 'coverage@salonos.test', 'initial_password' => 'InitialTestPass2026',
-        'currency' => 'PKR', 'package_id' => $basic->id]);
+        'currency' => 'PKR', 'package_id' => $basic->id, 'brand_theme' => 'rose-blush',
+        'brand_palette' => $platformPalette]);
     $newSalon = $new['salon_id'];
     $details = $get("/platform/salons/$newSalon");
     expect($details['salon_brand']['name'])->toBe($details['salon']['salon_name']);
+    expect($details['salon_brand']['brand_palette'])->toBe($platformPalette);
+    $user = User::findOrFail($new['user_id']);
+    expect($get('/auth/me')['salon_brand']['brand_theme'])->toBe('rose-blush');
+    expect($get('/auth/me')['salon_brand']['brand_palette'])->toBe($platformPalette);
+    $user = $platform;
     $edit = ['salon_name' => 'Updated Coverage Salon', 'owner_name' => 'Updated Owner',
         'owner_phone' => '03002222222', 'owner_email' => $details['salon']['owner_email']];
+    $editTheme = $edit + ['brand_theme' => 'sage-green', 'brand_palette' => null];
     $user = $admin;
-    $send('PATCH', "/platform/salons/$newSalon", $edit, 403);
+    $send('PATCH', "/platform/salons/$newSalon", $editTheme, 403);
     $user = $platform;
-    $send('PATCH', "/platform/salons/$newSalon", array_replace($edit, ['owner_email' => $admin->email]), 422);
-    $patch("/platform/salons/$newSalon", $edit);
+    $send('PATCH', "/platform/salons/$newSalon", array_replace($editTheme, ['owner_email' => $admin->email]), 422);
+    $patch("/platform/salons/$newSalon", $editTheme);
     $updated = $get("/platform/salons/$newSalon")['salon'];
     foreach ($edit as $field => $value) {
         expect($updated[$field])->toBe($value);
     }
+    expect($get("/platform/salons/$newSalon")['salon_brand']['brand_theme'])->toBe('sage-green');
+    expect($get("/platform/salons/$newSalon")['salon_brand']['brand_palette'])->toBeNull();
     $password = ['password' => 'NewOwnerPassword2026@', 'password_confirmation' => 'NewOwnerPassword2026@'];
     $user = $admin;
     $send('PATCH', "/platform/salons/$newSalon/owner-password", $password, 403);
@@ -130,6 +161,35 @@ it('exercises every registered API route through the salon workflows', function 
     $profile = $patch('/salon/profile', $profileFields);
     expect($profile)->toMatchArray($profileFields + ['name' => $profileBefore['name'], 'phone' => $profileBefore['phone']]);
     $patch('/salon/profile', array_replace($profileFields, ['timezone' => 'Asia/Karachi']));
+    $palette = [
+        'primary' => '#245B78', 'sidebar' => '#19323D', 'background' => '#F1F7F9',
+        'surface' => '#FFFFFF', 'surfaceAlt' => '#DDEBF0', 'text' => '#19323D',
+        'muted' => '#4C6470', 'border' => '#DDEBF0',
+    ];
+    $savedTheme = $patch('/salon/theme', ['brand_theme' => 'ocean-blue', 'brand_palette' => $palette]);
+    expect($savedTheme)->toMatchArray(['brand_theme' => 'ocean-blue', 'brand_palette' => $palette]);
+    expect($get('/auth/me')['salon_brand']['brand_palette'])->toBe($palette);
+    $receptionist = (new User)->forceFill([
+        'name' => 'Palette Test Receptionist', 'username' => 'palette-test-receptionist',
+        'email' => 'palette-test-receptionist@salonos.test', 'password' => 'InitialTestPass2026',
+        'role' => 'receptionist', 'salon_id' => $admin->salon_id, 'branch_id' => $admin->branch_id,
+    ]);
+    $receptionist->save();
+    $user = $receptionist;
+    expect($get('/auth/me')['salon_brand']['brand_palette'])->toBe($palette);
+    $send('PATCH', '/salon/theme', ['brand_theme' => 'ocean-blue', 'brand_palette' => $palette], 403);
+    $user = $admin;
+    $receptionist->delete();
+    $send('PATCH', '/salon/theme', [
+        'brand_theme' => 'ocean-blue', 'brand_palette' => array_replace($palette, ['sidebar' => 'blue']),
+    ], 422)->assertJsonValidationErrors(['brand_palette.sidebar']);
+    $incompletePalette = $palette;
+    unset($incompletePalette['border']);
+    $send('PATCH', '/salon/theme', [
+        'brand_theme' => 'ocean-blue', 'brand_palette' => $incompletePalette,
+    ], 422)->assertJsonValidationErrors(['brand_palette.border']);
+    $resetTheme = $patch('/salon/theme', ['brand_theme' => 'ocean-blue', 'brand_palette' => null]);
+    expect($resetTheme['brand_palette'])->toBeNull();
     $logo = UploadedFile::fake()->createWithContent('logo.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jF2sAAAAASUVORK5CYII='));
     $this->post('/api/v1/salon/profile/logo', ['logo' => $logo], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('success', true);
     $covered['POST api/v1/salon/profile/logo'] = true;

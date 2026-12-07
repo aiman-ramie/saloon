@@ -1,6 +1,17 @@
 import { createApi, requestWrite } from "../apiClient";
 import type { ApiResponse } from "../apiClient";
 
+export interface SalonPalette {
+  primary: string;
+  sidebar: string;
+  background: string;
+  surface: string;
+  surfaceAlt: string;
+  text: string;
+  muted: string;
+  border: string;
+}
+
 export interface Credentials {
   username: string;
   password: string;
@@ -22,6 +33,9 @@ export interface Session {
     city: string | null;
     country: string | null;
     logo_path: string | null;
+    brand_color: string;
+    brand_theme: string;
+    brand_palette: SalonPalette | null;
   } | null;
 }
 

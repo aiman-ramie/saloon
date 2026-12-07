@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { useSession } from "../auth/session";
 import logo from "../assets/images/salonos-wordmark.png";
+import { settingsLogo } from "../salon-settings/settingsApi";
 import SalonIcon from "./SalonIcon.jsx";
 
 const dashboardPath = "/front-desk-and-customers/receptionist-dashboard";
@@ -53,6 +55,7 @@ const modules = [
     slug: "salon-settings", label: "Salon Settings", icon: "settings",
     pages: [
       ["Salon Profile", "salon-profile", "settings"],
+      ["Theme & Colors", "theme-and-colors", "settings"],
       ["Chairs Management", "chairs-management", "chair"],
       ["Opening Hours", "opening-hours", "calendar"],
       ["Holidays & Closures", "holidays-and-closures", "calendarCheck"],
@@ -76,6 +79,9 @@ const superAdmin = {
 
 export default function Sidebar({ open, onNavigate, frontDesk = false }) {
   const { pathname } = useLocation();
+  const session = useSession();
+  const salonLogo = settingsLogo(session?.salon_brand?.logo_path);
+  const salonName = session?.salon_brand?.name;
   const [selection, setSelection] = useState(null);
   const expanded = selection?.pathname === pathname ? selection.slug : pathname.split("/")[1];
   const groups = pathname.startsWith("/super-admin")
@@ -84,8 +90,8 @@ export default function Sidebar({ open, onNavigate, frontDesk = false }) {
 
   return (
     <aside className={`workspace-sidebar p-3 ${open ? "is-open" : ""}`} id="workspace-navigation">
-      <Link to={dashboardPath} className="brand-link" onClick={onNavigate} aria-label="SalonOS overview">
-        <img src={logo} alt="SalonOS" />
+      <Link to={dashboardPath} className={`brand-link${salonLogo ? " has-salon-logo" : ""}`} onClick={onNavigate} aria-label="SalonOS overview">
+        <img src={salonLogo || logo} alt={salonLogo ? `${salonName || "Salon"} logo` : "SalonOS"} />
       </Link>
       <nav className="fd-navigation" aria-label="Main navigation">
         {groups.map(({ slug, label, icon, pages }) => {
@@ -106,7 +112,9 @@ export default function Sidebar({ open, onNavigate, frontDesk = false }) {
                 <SalonIcon className="fd-nav-chevron" name="down" size={17} />
               </button>
               <div id={groupId} hidden={!isExpanded}>
-                {pages.map(([name, page, pageIcon]) => (
+                {pages
+                  .filter(([, page]) => page !== "theme-and-colors" || session?.role === "salon_admin")
+                  .map(([name, page, pageIcon]) => (
                   <NavLink
                     className={({ isActive }) => `fd-nav-link${isActive ? " is-active" : ""}`}
                     to={`/${slug}/${page}`}

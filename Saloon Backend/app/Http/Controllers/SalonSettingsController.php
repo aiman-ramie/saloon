@@ -30,19 +30,9 @@ class SalonSettingsController extends Controller
     {
         $salon = $this->salon($request);
 
-        return ReadCache::remember($request, function () use ($request, $salon): JsonResponse {
-            $owner = User::where('salon_id', $salon->id)
-                ->where('role', 'salon_admin')->oldest('id')->first(['phone', 'email']);
-            $data = $salon->only(['name', 'address', 'timezone', 'city', 'country', 'logo_path']);
-            $data['phone'] = $owner?->phone;
-            $data['email'] = $owner?->email;
-            $data['today'] = today($salon->timezone ?? config('app.timezone'))->toDateString();
-            if ($request->boolean('include_timezones')) {
-                $data['timezones'] = \DateTimeZone::listIdentifiers();
-            }
-
-            return response()->json(['data' => $data]);
-        }, 60);
+        return ReadCache::remember($request, fn (): JsonResponse => response()->json([
+            'data' => $this->profileData($request, $salon),
+        ]), 60);
     }
 
     public function updateProfile(Request $request): JsonResponse
@@ -64,8 +54,9 @@ class SalonSettingsController extends Controller
         } else {
             $salon->forceFill($input)->save();
         }
+        $salon->refresh();
 
-        return $this->profile($request);
+        return response()->json(['data' => $this->profileData($request, $salon)]);
     }
 
     public function uploadLogo(Request $request): JsonResponse
@@ -80,6 +71,45 @@ class SalonSettingsController extends Controller
                 'logo_url' => Storage::disk('public')->url($path),
             ],
         ]);
+    }
+
+    public function updateTheme(Request $request): JsonResponse
+    {
+        $salon = $this->salon($request);
+        $paletteFields = Salon::BRAND_PALETTE_FIELDS;
+        $rules = [
+            'brand_theme' => ['required', Rule::in(Salon::BRAND_THEMES)],
+            'brand_palette' => ['present', 'nullable', 'array:'.implode(',', $paletteFields)],
+        ];
+        foreach ($paletteFields as $field) {
+            $rules["brand_palette.{$field}"] = ['required_with:brand_palette', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'];
+        }
+
+        $input = $request->validate($rules);
+        $salon->forceFill([
+            'brand_theme' => $input['brand_theme'],
+            'brand_palette' => $input['brand_palette'],
+        ])->save();
+
+        return response()->json(['data' => [
+            'brand_theme' => $salon->brand_theme,
+            'brand_palette' => $salon->brand_palette,
+        ]]);
+    }
+
+    private function profileData(Request $request, Salon $salon): array
+    {
+        $owner = User::where('salon_id', $salon->id)
+            ->where('role', 'salon_admin')->oldest('id')->first(['phone', 'email']);
+        $data = $salon->only(['name', 'address', 'timezone', 'city', 'country', 'logo_path']);
+        $data['phone'] = $owner?->phone;
+        $data['email'] = $owner?->email;
+        $data['today'] = today($salon->timezone ?? config('app.timezone'))->toDateString();
+        if ($request->boolean('include_timezones')) {
+            $data['timezones'] = \DateTimeZone::listIdentifiers();
+        }
+
+        return $data;
     }
 
     private function saveProfileLogo(Salon $salon, UploadedFile $logo, array $fields = []): string
