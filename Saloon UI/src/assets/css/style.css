@@ -1653,13 +1653,105 @@
 .salon-page-frame { position: relative; }
 .salon-page-frame.is-loading { min-height: min(430px, 55vh); }
 .salon-page-frame.is-loading > .salon-page-body { visibility: hidden; }
-.salon-page-frame.is-loading > .salon-page-body :is(.fd-header, .workspace-topbar) { visibility: visible; }
-.salon-content-loader { display: grid; place-items: center; min-height: 160px; pointer-events: none; }
-.salon-page-frame.is-loading > .salon-content-loader { position: absolute; inset: 70px 0 auto; }
-.salon-content-loader > .salon-session-loader { opacity: 0; animation: salon-session-spin .8s linear infinite, salon-content-reveal 120ms ease-out 180ms forwards; }
-@keyframes salon-content-reveal { to { opacity: 1; } }
+.salon-skeleton-screen {
+  --skeleton-base: #eadfd4;
+  --skeleton-highlight: #faf7f3;
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: auto;
+  background: #faf7f3;
+  color: #342a25;
+}
+.salon-skeleton-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-height: 100%;
+  padding: 28px 18px 20px;
+  background: #342a25;
+}
+.salon-skeleton-brand { display: flex; align-items: center; gap: 11px; padding: 0 5px 8px; }
+.salon-skeleton-brand-icon { width: 34px; height: 34px; border-radius: 10px; }
+.salon-skeleton-brand-name { width: 118px; height: 19px; border-radius: 6px; }
+.salon-skeleton-nav { display: grid; gap: 9px; }
+.salon-skeleton-nav-label { width: 80px; height: 9px; margin: 7px 8px 2px; border-radius: 99px; opacity: .48; }
+.salon-skeleton-nav-item { width: 100%; height: 39px; border-radius: 9px; opacity: .72; }
+.salon-skeleton-account { display: flex; align-items: center; gap: 11px; margin-top: auto; padding: 15px 5px 0; border-top: 1px solid #ffffff20; }
+.salon-skeleton-avatar { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; }
+.salon-skeleton-account-lines { display: grid; flex: 1; gap: 8px; }
+.salon-skeleton-main { display: grid; align-content: start; gap: 28px; min-width: 0; padding: 24px clamp(22px, 3vw, 46px) 36px; }
+.salon-skeleton-topbar { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.salon-skeleton-topbar-mark { width: 108px; height: 13px; border-radius: 99px; }
+.salon-skeleton-topbar-actions { display: flex; align-items: center; gap: 15px; }
+.salon-skeleton-action { width: 96px; height: 35px; border-radius: 9px; }
+.salon-skeleton-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; }
+.salon-skeleton-heading-lines { display: grid; gap: 11px; }
+.salon-skeleton-line { display: block; height: 10px; border-radius: 99px; }
+.salon-skeleton-line.is-heading { width: clamp(190px, 25vw, 300px); height: 24px; border-radius: 7px; }
+.salon-skeleton-line.is-subheading { width: clamp(190px, 31vw, 370px); }
+.salon-skeleton-line.is-short { width: 62px; }
+.salon-skeleton-line.is-value { width: 82px; height: 23px; border-radius: 6px; }
+.salon-skeleton-heading-action { width: 128px; height: 40px; border-radius: 10px; }
+.salon-skeleton-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.salon-skeleton-stat { display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 105px; padding: 18px; border: 1px solid #e8d9cb; border-radius: 14px; background: #fff; }
+.salon-skeleton-stat-icon { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px; }
+.salon-skeleton-stat-lines { display: grid; gap: 10px; min-width: 0; }
+.salon-skeleton-content { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr); gap: 18px; align-items: start; }
+.salon-skeleton-panel { min-width: 0; padding: 22px; border: 1px solid #e8d9cb; border-radius: 15px; background: #fff; }
+.salon-skeleton-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.salon-skeleton-line.is-panel-title { width: 185px; height: 19px; border-radius: 6px; }
+.salon-skeleton-panel-action { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 10px; }
+.salon-skeleton-search { display: block; width: 100%; height: 42px; margin-bottom: 16px; border: 1px solid #eadfd4; border-radius: 10px; }
+.salon-skeleton-table { overflow: hidden; border: 1px solid #eadfd4; border-radius: 11px; }
+.salon-skeleton-table-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr 72px; align-items: center; gap: 16px; min-height: 57px; padding: 0 15px; border-top: 1px solid #f0e9e2; }
+.salon-skeleton-table-row.is-header { min-height: 42px; border-top: 0; background: #f7f1eb; }
+.salon-skeleton-cell { width: 78%; height: 9px; border-radius: 99px; }
+.salon-skeleton-cell.is-name { width: 82%; }
+.salon-skeleton-cell.is-detail { width: 72%; }
+.salon-skeleton-cell.is-status { width: 56px; height: 20px; border-radius: 99px; }
+.salon-skeleton-side-panels { display: grid; gap: 18px; }
+.salon-skeleton-summary-panel { display: grid; justify-items: start; gap: 15px; }
+.salon-skeleton-summary-value { width: 116px; height: 33px; border-radius: 7px; }
+.salon-skeleton-summary-chart { width: 100%; height: 68px; border-radius: 9px; }
+.salon-skeleton-list-item { width: 100%; height: 34px; border-radius: 8px; }
+.salon-skeleton-block { position: relative; overflow: hidden; background: linear-gradient(100deg, var(--skeleton-base) 20%, var(--skeleton-highlight) 42%, var(--skeleton-base) 64%); background-size: 220% 100%; animation: salon-skeleton-shimmer 1.5s ease-in-out infinite; }
+.salon-skeleton-block.is-dark { --skeleton-base: #40352f; --skeleton-highlight: #5a4940; }
+@keyframes salon-skeleton-shimmer { to { background-position-x: -220%; } }
+@media (max-width: 1100px) {
+  .salon-skeleton-screen { grid-template-columns: 218px minmax(0, 1fr); }
+  .salon-skeleton-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salon-skeleton-content { grid-template-columns: minmax(0, 1.5fr) minmax(205px, .8fr); }
+  .salon-skeleton-stat { min-height: 88px; }
+}
+@media (max-width: 760px) {
+  .salon-skeleton-screen { display: block; }
+  .salon-skeleton-sidebar { display: none; }
+  .salon-skeleton-main { gap: 22px; padding: 18px 16px 28px; }
+  .salon-skeleton-heading { min-height: 62px; }
+  .salon-skeleton-content { grid-template-columns: minmax(0, 1fr); }
+  .salon-skeleton-side-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salon-skeleton-panel { padding: 17px; }
+}
+@media (max-width: 480px) {
+  .salon-skeleton-main { gap: 17px; padding: 14px 12px 24px; }
+  .salon-skeleton-heading-action { width: 42px; }
+  .salon-skeleton-stats { gap: 10px; }
+  .salon-skeleton-stat { min-height: 78px; gap: 9px; padding: 12px; }
+  .salon-skeleton-stat-icon { width: 34px; height: 34px; }
+  .salon-skeleton-content { gap: 12px; }
+  .salon-skeleton-panel { padding: 14px; }
+  .salon-skeleton-table-row { grid-template-columns: 1fr 1fr 62px; gap: 10px; padding-inline: 10px; }
+  .salon-skeleton-table-row > :nth-child(3) { display: none; }
+  .salon-skeleton-side-panels { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .salon-content-loader > .salon-session-loader { animation: none; opacity: 1; }
+  .salon-skeleton-block { animation: none; }
 }
 .fd-detail-exports { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .fd-toolbar.fd-table-export-toolbar { justify-content: flex-end; margin: 0 0 10px; }
